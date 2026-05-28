@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace — AHANA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">AHANA<span>Impact Commerce</span></a>
+    <ul class="nav-links">
+      <li><a href="impact.html">Impact</a></li>
+      <li><a href="services-procurement.html">Services</a></li>
+      <li><a href="marketplace.html" class="active">Marketplace</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="insights.html">Insights</a></li>
+    </ul>
+    <div class="nav-util">
+      <a href="#">EN</a><a href="#">ID</a><a href="#">JP</a>
+      <span>|</span><a href="#">Login</a>
+      <a href="services-procurement.html#brief" class="btn nav-cta">Partner With Us</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero" style="padding-bottom:2rem">
+  <div class="page-hero-inner">
+    <span class="eyebrow" style="color:var(--accent-lt)">Procurement Catalog</span>
+    <h1>Marketplace</h1>
+    <p class="sub">Browse verified products from 86 impact partners across 18 Indonesian provinces. Filter by SDG, category, region, or certification.</p>
+  </div>
+</div>
+
+<!-- FILTER BAR + CATALOG -->
+<section style="padding: 0">
+  <div style="background: var(--cream); border-bottom: 1px solid var(--mid); padding: 1.5rem 2rem; position:sticky; top:64px; z-index:50">
+    <div class="container" style="padding:0">
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center">
+        <div>
+          <span class="label" style="margin-right:0.5rem">Filter by SDG:</span>
+          <div class="sdg-filters" style="display:inline-flex; margin:0">
+            <div class="sdg-chip active sdg1">SDG 1</div>
+            <div class="sdg-chip sdg5">SDG 5</div>
+            <div class="sdg-chip sdg8">SDG 8</div>
+            <div class="sdg-chip sdg12">SDG 12</div>
+            <div class="sdg-chip sdg15">SDG 15</div>
+          </div>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:0.75rem; align-items:center">
+          <select style="font-size:0.8rem; padding:0.4rem 0.75rem; border:1.5px solid var(--mid); background:white; height:36px">
+            <option>All Categories</option>
+            <option>Textiles &amp; Apparel</option><option>Ceramics &amp; Homewares</option>
+            <option>Food &amp; Beverage</option><option>Wellness &amp; Beauty</option>
+            <option>Jewellery</option><option>Stationery</option><option>Art &amp; Décor</option>
+          </select>
+          <select style="font-size:0.8rem; padding:0.4rem 0.75rem; border:1.5px solid var(--mid); background:white; height:36px">
+            <option>All Regions</option>
+            <option>Java</option><option>Bali</option><option>Sulawesi</option>
+            <option>Kalimantan</option><option>Nusa Tenggara</option><option>Flores</option><option>Papua</option>
+          </select>
+          <select style="font-size:0.8rem; padding:0.4rem 0.75rem; border:1.5px solid var(--mid); background:white; height:36px">
+            <option>Any order size</option>
+            <option>Single unit</option><option>Bulk (50+)</option><option>Custom MOQ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem">
+      <div><strong>214 products</strong> <span style="color:var(--muted)">from 86 verified impact partners</span></div>
+      <div style="display:flex; gap:0.75rem; align-items:center; font-size:0.8rem; color:var(--muted)">
+        Sort by:
+        <select style="font-size:0.8rem; padding:0.35rem 0.75rem; border:1.5px solid var(--mid); background:white">
+          <option>Recommended</option><option>SDG Impact</option><option>Price: Low–High</option><option>Newest</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-4">
+      <!-- Row 1 -->
+      <div class="product-card">
+        <div class="img-placeholder product-img">Hand-woven Tote</div>
+        <div class="product-body">
+          <div class="product-brand">Tenun Nusa</div>
+          <div class="product-name">Hand-woven Tote Bag — Natural Dye</div>
+          <div class="product-origin">📍 Nusa Tenggara Timur</div>
+          <div class="sdg-tags"><span class="sdg-tag s1">SDG 1</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="img-placeholder product-img">Ceramic Set</div>
+        <div class="product-body">
+          <div class="product-brand">Tanah Studio</div>
+          <div class="product-name">Recycled Clay Ceramics Set (4pc)</div>
+          <div class="product-origin">📍 Yogyakarta, Java</div>
+          <div class="sdg-tags"><span class="sdg-tag s12">SDG 12</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="img-placeholder product-img">Batik Silk Scarf</div>
+        <div class="product-body">
+          <div class="product-brand">Batik Collective</div>
+          <div class="product-name">Women's Cooperative Batik Silk Scarf</div>
+          <div class="product-origin">📍 Solo, Central Java</div>
+          <div class="sdg-tags"><span class="sdg-tag s5">SDG 5</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="img-placeholder product-img">Coffee — Agroforestry</div>
+        <div class="product-body">
+          <div class="product-brand">Kopi Hutan</div>
+          <div class="product-name">Shade-grown Coffee — Agroforestry Box</div>
+          <div class="product-origin">📍 Flores, East Indonesia</div>
+          <div class="sdg-tags"><span class="sdg-tag s15">SDG 15</span><span class="sdg-tag s1">SDG 1</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <!-- Row 2 -->
+      <div class="product-card">
+        <div class="img-placeholder product-img">Silver Earrings</div>
+        <div class="product-body">
+          <div class="product-brand">Perak Jogja</div>
+          <div class="product-name">Hand-hammered Sterling Earrings</div>
+          <div class="product-origin">📍 Kotagede, Yogyakarta</div>
+          <div class="sdg-tags"><span class="sdg-tag s8">SDG 8</span><span class="sdg-tag s1">SDG 1</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="img-placeholder product-img">Natural Salt</div>
+        <div class="product-body">
+          <div class="product-brand">Garam Bali</div>
+          <div class="product-name">Artisan Solar-evaporated Sea Salt</div>
+          <div class="product-origin">📍 Amed, Bali</div>
+          <div class="sdg-tags"><span class="sdg-tag s12">SDG 12</span><span class="sdg-tag s1">SDG 1</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="img-placeholder product-img">Rattan Basket</div>
+        <div class="product-body">
+          <div class="product-brand">Anyam Sulawesi</div>
+          <div class="product-name">Woven Rattan Storage Basket Set</div>
+          <div class="product-origin">📍 Central Sulawesi</div>
+          <div class="sdg-tags"><span class="sdg-tag s15">SDG 15</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="img-placeholder product-img">Recycled Tote</div>
+        <div class="product-body">
+          <div class="product-brand">REGEN Weaves</div>
+          <div class="product-name">Upcycled Textile Tote — Industrial Offcuts</div>
+          <div class="product-origin">📍 Makassar, Sulawesi</div>
+          <div class="sdg-tags"><span class="sdg-tag s12">SDG 12</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="product-actions"><a href="services-procurement.html#brief" class="btn-brief">Add to Brief</a><button class="btn-wish">♡</button></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:3rem; text-align:center; padding:2rem; border:1.5px dashed var(--mid)">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem">Showing 8 of 214 products. Sign in or request corporate access to view full catalog with bulk pricing.</p>
+      <a href="services-procurement.html#brief" class="btn btn-outline-dark">Request Catalog Access</a>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT PARTNERS DIRECTORY -->
+<section class="section" style="background:var(--cream)" id="partners">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Verified Network</span>
+      <h2>Impact Partner Directory</h2>
+      <p>86 verified partners across 18 provinces. Every entry is reviewed against AHANA's Impact Standards before listing. This is a curated network, not an open marketplace.</p>
+    </div>
+    <!-- Filter row -->
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:2.5rem">
+      <div class="sdg-chip active">All Partners</div>
+      <div class="sdg-chip sdg1">SDG 1</div>
+      <div class="sdg-chip sdg5">SDG 5</div>
+      <div class="sdg-chip sdg8">SDG 8</div>
+      <div class="sdg-chip sdg12">SDG 12</div>
+      <div class="sdg-chip sdg15">SDG 15</div>
+      <div style="margin-left:auto">
+        <select style="font-size:0.8rem; padding:0.4rem 0.75rem; border:1.5px solid var(--mid); background:white">
+          <option>All Regions</option><option>Java</option><option>Bali</option>
+          <option>Sulawesi</option><option>Nusa Tenggara</option><option>Flores</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">Tenun Nusa — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">Tenun Nusa</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Nusa Tenggara Timur</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s1">SDG 1</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="partner-desc">Women's weaving cooperative — 48 artisans. Traditional ikat textiles. Fair-wage certified.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">Batik Collective — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">Batik Collective Solo</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Solo, Central Java</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s5">SDG 5</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="partner-desc">120+ female batik artisans. Heritage-grade hand-drawn batik tulis. Women's cooperative model.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">Kopi Hutan — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">Kopi Hutan</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Flores, East Indonesia</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s15">SDG 15</span><span class="sdg-tag s1">SDG 1</span></div>
+          <div class="partner-desc">Agroforestry collective — 52 farmers. Shade-grown coffee. 340ha of native canopy protected.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">Tanah Studio — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">Tanah Studio</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Yogyakarta, Java</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s12">SDG 12</span></div>
+          <div class="partner-desc">Zero-waste ceramics studio. 100% recycled clay, plant-based glazes. 24 craftspeople.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">REGEN Weaves — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">REGEN Weaves</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Makassar, Sulawesi</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s12">SDG 12</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="partner-desc">Upcycled textile brand converting pre-consumer waste. B-Corp aligned.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">Garam Bali — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">Garam Bali</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Amed, Bali</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s12">SDG 12</span><span class="sdg-tag s1">SDG 1</span></div>
+          <div class="partner-desc">Traditional solar-evaporation salt farming. 22 families. Sustainable coastal livelihood.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card">
+        <div class="img-placeholder partner-img">Anyam Sulawesi — Partner</div>
+        <div class="partner-body">
+          <div class="partner-name">Anyam Sulawesi</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.5rem">📍 Central Sulawesi</div>
+          <div class="sdg-tags" style="margin-bottom:0.75rem"><span class="sdg-tag s15">SDG 15</span><span class="sdg-tag s8">SDG 8</span></div>
+          <div class="partner-desc">Rattan and bamboo craft collective. Sustainably harvested materials, 30 families.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <span class="verified-badge">AHANA Verified</span>
+            <a href="services-procurement.html#brief" style="font-size:0.75rem; color:var(--accent); font-weight:600">View profile →</a>
+          </div>
+        </div>
+      </div>
+      <div class="partner-card" style="display:flex; align-items:center; justify-content:center; border:1.5px dashed var(--mid); background:transparent; flex-direction:column; gap:0.75rem; padding:2rem; min-height:200px">
+        <div style="font-size:0.8rem; color:var(--muted); text-align:center">+ 79 more verified partners in the full directory</div>
+        <a href="services-procurement.html#brief" class="btn btn-outline-dark" style="font-size:0.8rem">Request Full Access</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="partner-cta">
+  <h2>Found what you need? Let's build a brief.</h2>
+  <p>Tell us your procurement requirements and we'll curate a selection from across our verified partner network within 48 hours.</p>
+  <div class="cta-btns">
+    <a href="services-procurement.html#brief" class="btn btn-primary">Submit a Procurement Brief</a>
+    <a href="services-esg.html" class="btn btn-outline">ESG Support</a>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><div class="brand-name">AHANA</div>
+      <p>The trusted procurement and supply chain partner for businesses that want their spend to create measurable impact.</p>
+    </div>
+    <div class="footer-col"><h5>Services</h5><ul>
+      <li><a href="services-procurement.html">B2B Procurement</a></li>
+      <li><a href="services-supply-chain.html">Supply Chain Advisory</a></li>
+      <li><a href="services-esg.html">ESG Support</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Marketplace</h5><ul>
+      <li><a href="marketplace.html">Browse by SDG</a></li>
+      <li><a href="marketplace.html#partners">Impact Partners</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>About</h5><ul>
+      <li><a href="about.html">Vision &amp; Mission</a></li>
+      <li><a href="about.html#team">Team</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Contact</h5><ul>
+      <li><a href="#">hello@ahana.id</a></li><li><a href="#">WhatsApp</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 AHANA Impact Commerce. All rights reserved.</p>
+    <div class="sdg-badge"><span>SDG Aligned</span><div class="sdg-badge-dots">
+      <div class="sdg-dot" style="background:#e5243b"></div><div class="sdg-dot" style="background:#ff3a21"></div>
+      <div class="sdg-dot" style="background:#a21942"></div><div class="sdg-dot" style="background:#bf8b2e"></div>
+      <div class="sdg-dot" style="background:#56c02b"></div>
+    </div></div>
+  </div>
+</footer>
+
+</body>
+</html>
