@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Journeys — AHANA B2B Platform</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ── JOURNEY PAGE SPECIFIC ─────────────────────────── */
+    .journey-nav {
+      position: sticky;
+      top: 64px;
+      z-index: 40;
+      background: var(--white);
+      border-bottom: 1px solid var(--mid);
+      padding: 0 2rem;
+    }
+    .journey-nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .journey-nav-tab {
+      padding: 1rem 1.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+      text-decoration: none;
+      display: block;
+    }
+    .journey-nav-tab:hover { color: var(--black); }
+    .journey-nav-tab.j1 { border-color: transparent; }
+    .journey-nav-tab.j1:hover, .journey-nav-tab.j1.active { color: var(--accent-dk); border-color: var(--accent-dk); }
+    .journey-nav-tab.j2:hover, .journey-nav-tab.j2.active { color: #2c7bb6; border-color: #2c7bb6; }
+    .journey-nav-tab.j3:hover, .journey-nav-tab.j3.active { color: #e67e22; border-color: #e67e22; }
+    .journey-nav-tab.j4:hover, .journey-nav-tab.j4.active { color: #8e44ad; border-color: #8e44ad; }
+
+    /* ── JOURNEY SECTION ───────────────────────────────── */
+    .journey-section {
+      padding: 5rem 2rem;
+      border-bottom: 1px solid var(--mid);
+    }
+    .journey-section:nth-child(odd) { background: var(--white); }
+    .journey-section:nth-child(even) { background: var(--cream); }
+
+    .journey-header {
+      max-width: var(--max);
+      margin: 0 auto 4rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .persona-badge {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      flex-shrink: 0;
+    }
+    .journey-header h2 { margin-bottom: 0.4rem; }
+    .journey-header .persona-role {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .journey-header p { font-size: 0.925rem; color: #555; max-width: 640px; }
+
+    /* ── FLOW TRACK ────────────────────────────────────── */
+    .flow-track {
+      max-width: var(--max);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Horizontal connector line */
+    .flow-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+    }
+
+    .flow-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Arrow between items */
+    .flow-arrow {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding-top: 32px; /* aligns with node center */
+      color: var(--mid);
+    }
+    .flow-arrow svg { width: 32px; height: 16px; }
+
+    /* Step node */
+    .flow-node {
+      width: 120px;
+      border-radius: 4px;
+      padding: 1rem 0.75rem;
+      text-align: center;
+      position: relative;
+    }
+    .flow-node .node-icon {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .flow-node .node-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+    .flow-node .node-sub {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      line-height: 1.3;
+    }
+    .node-type-page     { background: var(--cream); border: 1.5px solid var(--mid); }
+    .node-type-action   { background: white; border: 2px solid currentColor; }
+    .node-type-comms    { background: white; border: 2px dashed currentColor; }
+    .node-type-outcome  { color: white !important; border: none; }
+
+    /* Step number badge */
+    .step-num-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--black);
+      color: white;
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Annotation below node */
+    .flow-annotation {
+      width: 120px;
+      text-align: center;
+      margin-top: 0.75rem;
+      font-size: 0.65rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Phase labels */
+    .phase-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      max-width: var(--max);
+      margin: 0 auto 0.5rem;
+    }
+    .phase-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .phase-spacer { flex-shrink: 0; }
+
+    /* Touch-point detail cards */
+    .touchpoint-grid {
+      max-width: var(--max);
+      margin: 4rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--mid);
+    }
+    .touchpoint-card {
+      background: var(--white);
+      padding: 1.5rem;
+    }
+    .journey-section:nth-child(even) .touchpoint-card { background: var(--white); }
+
+    .tp-step {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .tp-page {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+    .tp-action {
+      font-size: 0.78rem;
+      color: #555;
+      margin-bottom: 0.75rem;
+    }
+    .tp-intent {
+      font-size: 0.7rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 2px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      display: inline-block;
+    }
+
+    /* Outcome ribbon */
+    .outcome-ribbon {
+      max-width: var(--max);
+      margin: 2rem auto 0;
+      padding: 2rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .outcome-ribbon h4 { margin-bottom: 0.3rem; color: white; }
+    .outcome-ribbon p { font-size: 0.85rem; color: rgba(255,255,255,0.75); }
+    .outcome-metrics {
+      display: flex;
+      gap: 2.5rem;
+      flex-shrink: 0;
+    }
+    .outcome-metric .val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1;
+    }
+    .outcome-metric .lbl {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 0.2rem;
+    }
+
+    /* Overview matrix */
+    .overview-matrix {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 160px 1fr 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--mid);
+    }
+    .matrix-cell {
+      background: var(--white);
+      padding: 1.25rem;
+      font-size: 0.8rem;
+    }
+    .matrix-header {
+      background: var(--black);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .matrix-row-label {
+      background: var(--cream);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Emotion arc */
+    .emotion-arc {
+      max-width: var(--max);
+      margin: 3rem auto 0;
+      overflow-x: auto;
+    }
+    .arc-row {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+    }
+    .arc-cell {
+      flex: 1;
+      min-width: 100px;
+      border-right: 1px solid var(--mid);
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .arc-cell:last-child { border-right: none; }
+    .arc-cell .emotion { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .arc-cell .emotion-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .arc-header {
+      background: var(--cream);
+      border-bottom: 1px solid var(--mid);
+    }
+    .arc-header .arc-cell {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* Journey color vars */
+    .j1-color { --jc: var(--accent-dk); --jc-lt: #d6eadf; }
+    .j2-color { --jc: #2c7bb6; --jc-lt: #d6e8f5; }
+    .j3-color { --jc: #e67e22; --jc-lt: #fdebd0; }
+    .j4-color { --jc: #8e44ad; --jc-lt: #f0e6f6; }
+
+    /* Apply journey color to node borders + badges */
+    .j1-color .node-type-action,
+    .j1-color .node-type-comms { color: var(--accent-dk); }
+    .j1-color .node-type-outcome { background: var(--accent-dk); }
+    .j1-color .step-num-badge { background: var(--accent-dk); }
+    .j1-color .flow-arrow svg path { stroke: var(--accent-dk); }
+
+    .j2-color .node-type-action,
+    .j2-color .node-type-comms { color: #2c7bb6; }
+    .j2-color .node-type-outcome { background: #2c7bb6; }
+    .j2-color .step-num-badge { background: #2c7bb6; }
+
+    .j3-color .node-type-action,
+    .j3-color .node-type-comms { color: #e67e22; }
+    .j3-color .node-type-outcome { background: #e67e22; }
+    .j3-color .step-num-badge { background: #e67e22; }
+
+    .j4-color .node-type-action,
+    .j4-color .node-type-comms { color: #8e44ad; }
+    .j4-color .node-type-outcome { background: #8e44ad; }
+    .j4-color .step-num-badge { background: #8e44ad; }
+
+    .j1-color .persona-badge { background: #d6eadf; }
+    .j2-color .persona-badge { background: #d6e8f5; }
+    .j3-color .persona-badge { background: #fdebd0; }
+    .j4-color .persona-badge { background: #f0e6f6; }
+
+    .j1-color .outcome-ribbon { background: var(--accent-dk); }
+    .j2-color .outcome-ribbon { background: #2c7bb6; }
+    .j3-color .outcome-ribbon { background: #e67e22; }
+    .j4-color .outcome-ribbon { background: #8e44ad; }
+
+    .j1-color .tp-step { color: var(--accent-dk); }
+    .j2-color .tp-step { color: #2c7bb6; }
+    .j3-color .tp-step { color: #e67e22; }
+    .j4-color .tp-step { color: #8e44ad; }
+
+    .j1-color .tp-intent { background: #d6eadf; color: var(--accent-dk); }
+    .j2-color .tp-intent { background: #d6e8f5; color: #2c7bb6; }
+    .j3-color .tp-intent { background: #fdebd0; color: #c0671b; }
+    .j4-color .tp-intent { background: #f0e6f6; color: #7d3c98; }
+
+    @media (max-width: 900px) {
+      .touchpoint-grid { grid-template-columns: 1fr 1fr; }
+      .overview-matrix { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MAIN NAV -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">AHANA<span>Impact Commerce</span></a>
+    <ul class="nav-links">
+      <li><a href="impact.html">Impact</a></li>
+      <li><a href="services-procurement.html">Services</a></li>
+      <li><a href="marketplace.html">Marketplace</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="insights.html">Insights</a></li>
+    </ul>
+    <div class="nav-util">
+      <a href="#">EN</a><a href="#">ID</a><a href="#">JP</a>
+      <span>|</span>
+      <a href="services-procurement.html#brief" class="btn nav-cta">Partner With Us</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <span class="eyebrow" style="color:var(--accent-lt)">Platform Design</span>
+    <h1>B2B User Journeys</h1>
+    <p class="sub">Four primary user flows mapped across the AHANA platform — from first visit to outcome. Each journey is designed for a distinct B2B persona with specific goals, decision criteria, and conversion paths.</p>
+  </div>
+</div>
+
+<!-- JOURNEY NAV TABS -->
+<nav class="journey-nav">
+  <div class="journey-nav-inner">
+    <a href="#overview" class="journey-nav-tab" style="color:var(--black); border-color:var(--black)">Overview</a>
+    <a href="#j1" class="journey-nav-tab j1 active">J1 — Corporate Procurement</a>
+    <a href="#j2" class="journey-nav-tab j2">J2 — ESG / CSR Officer</a>
+    <a href="#j3" class="journey-nav-tab j3">J3 — Supply Chain Consultant</a>
+    <a href="#j4" class="journey-nav-tab j4">J4 — Event Planner</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     OVERVIEW MATRIX
+════════════════════════════════════════════════════════ -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">All Journeys</span>
+      <h2>At a Glance</h2>
+      <p>Four B2B personas, four distinct conversion paths, one platform.</p>
+    </div>
+
+    <div class="overview-matrix">
+      <!-- Headers -->
+      <div class="matrix-cell matrix-header" style="background:var(--black)"></div>
+      <div class="matrix-cell matrix-header" style="background:var(--accent-dk)">🏢 J1 — Corporate Procurement</div>
+      <div class="matrix-cell matrix-header" style="background:#2c7bb6">📊 J2 — ESG / CSR Officer</div>
+      <div class="matrix-cell matrix-header" style="background:#e67e22">🔗 J3 — Supply Chain Consultant</div>
+      <div class="matrix-cell matrix-header" style="background:#8e44ad">🎪 J4 — Event Planner</div>
+
+      <!-- Persona row -->
+      <div class="matrix-cell matrix-row-label">Persona</div>
+      <div class="matrix-cell">Sustainability-conscious procurement lead at a mid-to-large corporation</div>
+      <div class="matrix-cell">ESG/CSR team member needing SDG-aligned procurement for reporting</div>
+      <div class="matrix-cell">Independent or in-house consultant advising on SEA supply chains</div>
+      <div class="matrix-cell">Corporate event director sourcing sustainable event merchandise</div>
+
+      <!-- Goal row -->
+      <div class="matrix-cell matrix-row-label">Primary Goal</div>
+      <div class="matrix-cell">Source verified ethical products for gifting or office use</div>
+      <div class="matrix-cell">Procurement that generates audit-ready ESG impact documentation</div>
+      <div class="matrix-cell">Identify verified producers and build a responsible sourcing strategy</div>
+      <div class="matrix-cell">Curate impact-aligned merchandise for an upcoming event</div>
+
+      <!-- Entry point -->
+      <div class="matrix-cell matrix-row-label">Entry Point</div>
+      <div class="matrix-cell">Homepage → Services/Procurement</div>
+      <div class="matrix-cell">Homepage → Impact</div>
+      <div class="matrix-cell">Homepage → Services/Supply Chain</div>
+      <div class="matrix-cell">Homepage → Services/Procurement</div>
+
+      <!-- Key pages -->
+      <div class="matrix-cell matrix-row-label">Key Pages</div>
+      <div class="matrix-cell">Procurement, Marketplace, Product Detail</div>
+      <div class="matrix-cell">Impact, SDG Framework, ESG Support</div>
+      <div class="matrix-cell">Supply Chain, Geographic Map, Methodology</div>
+      <div class="matrix-cell">Procurement, Marketplace (filtered), Wishlist</div>
+
+      <!-- Conversion action -->
+      <div class="matrix-cell matrix-row-label">Conversion</div>
+      <div class="matrix-cell" style="color:var(--accent-dk); font-weight:600">Submit Procurement Brief</div>
+      <div class="matrix-cell" style="color:#2c7bb6; font-weight:600">Request ESG Assessment</div>
+      <div class="matrix-cell" style="color:#e67e22; font-weight:600">Submit Advisory Inquiry</div>
+      <div class="matrix-cell" style="color:#8e44ad; font-weight:600">Submit Procurement Brief</div>
+
+      <!-- Outcome -->
+      <div class="matrix-cell matrix-row-label">Outcome</div>
+      <div class="matrix-cell">Products delivered + impact report for ESG disclosure</div>
+      <div class="matrix-cell">Onboarded as ESG client with ongoing reporting</div>
+      <div class="matrix-cell">Advisory engagement and producer introductions</div>
+      <div class="matrix-cell">Custom event sourcing brief fulfilled with SDG proof</div>
+
+      <!-- Steps -->
+      <div class="matrix-cell matrix-row-label">Steps to convert</div>
+      <div class="matrix-cell" style="font-weight:700; font-size:1.1rem; color:var(--accent-dk)">9 steps</div>
+      <div class="matrix-cell" style="font-weight:700; font-size:1.1rem; color:#2c7bb6">6 steps</div>
+      <div class="matrix-cell" style="font-weight:700; font-size:1.1rem; color:#e67e22">5 steps</div>
+      <div class="matrix-cell" style="font-weight:700; font-size:1.1rem; color:#8e44ad">7 steps</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JOURNEY 1 — CORPORATE PROCUREMENT MANAGER
+════════════════════════════════════════════════════════ -->
+<section class="journey-section j1-color" id="j1">
+
+  <!-- Journey Header -->
+  <div class="journey-header">
+    <div class="persona-badge">🏢</div>
+    <div>
+      <span class="persona-role" style="color:var(--accent-dk)">Journey 1</span>
+      <h2>Corporate Procurement Manager</h2>
+      <p>A sustainability-conscious procurement lead sourcing ethical products for corporate gifting, events, or ongoing office supply. Motivated by ESG commitments and board-level sustainability reporting. Needs verified provenance, SDG alignment, and a smooth bulk order process.</p>
+    </div>
+  </div>
+
+  <!-- Flow diagram -->
+  <div class="flow-track">
+    <div class="flow-row">
+
+      <!-- Step 1 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">1</div>
+          <span class="node-icon">🏠</span>
+          <div class="node-label">Homepage</div>
+          <div class="node-sub">Mission hero, impact numbers, service pillars</div>
+        </div>
+        <div class="flow-annotation">First impression — mission + proof</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">2</div>
+          <span class="node-icon">🛒</span>
+          <div class="node-label">Services / Procurement</div>
+          <div class="node-sub">Persona tiles, process, FAQ</div>
+        </div>
+        <div class="flow-annotation">Confirms relevance — matches "gifting" persona</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">3</div>
+          <span class="node-icon">🏷️</span>
+          <div class="node-label">Marketplace — Browse by SDG</div>
+          <div class="node-sub">Filter by SDG 5, 8 + category</div>
+        </div>
+        <div class="flow-annotation">Explores catalog, refines options</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">4</div>
+          <span class="node-icon">📦</span>
+          <div class="node-label">Product Detail</div>
+          <div class="node-sub">Artisan story, SDG tags, origin, impact data</div>
+        </div>
+        <div class="flow-annotation">Evaluates provenance & story</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-action" style="position:relative">
+          <div class="step-num-badge">5</div>
+          <span class="node-icon">➕</span>
+          <div class="node-label">Add to Procurement Brief</div>
+          <div class="node-sub">Curates wishlist across products</div>
+        </div>
+        <div class="flow-annotation">Intent confirmed — active shortlisting</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-action" style="position:relative">
+          <div class="step-num-badge">6</div>
+          <span class="node-icon">📋</span>
+          <div class="node-label">Submit Brief</div>
+          <div class="node-sub">Intake form — budget, qty, SDG, timeline</div>
+        </div>
+        <div class="flow-annotation">Conversion point</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 7 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-comms" style="position:relative">
+          <div class="step-num-badge">7</div>
+          <span class="node-icon">💬</span>
+          <div class="node-label">AHANA Follow-up</div>
+          <div class="node-sub">Curated selection within 48h</div>
+        </div>
+        <div class="flow-annotation">Offsite — email / WhatsApp</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 8 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-comms" style="position:relative">
+          <div class="step-num-badge">8</div>
+          <span class="node-icon">💰</span>
+          <div class="node-label">Custom Quote → Order Confirmed</div>
+          <div class="node-sub">Pricing, MOQ, lead time agreed</div>
+        </div>
+        <div class="flow-annotation">Commercial close</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- Step 9 -->
+      <div class="flow-item">
+        <div class="flow-node node-type-outcome" style="position:relative">
+          <div class="step-num-badge" style="background:white; color:var(--accent-dk)">9</div>
+          <span class="node-icon">📊</span>
+          <div class="node-label" style="color:white">Impact Report Delivered</div>
+          <div class="node-sub" style="color:rgba(255,255,255,0.75)">SDG attribution, producer data, ESG-ready</div>
+        </div>
+        <div class="flow-annotation">Outcome — reportable ESG proof</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Emotion arc -->
+  <div class="emotion-arc">
+    <div class="arc-row arc-header">
+      <div class="arc-cell" style="flex:0.5; min-width:80px">Phase</div>
+      <div class="arc-cell">Arrive</div>
+      <div class="arc-cell">Explore</div>
+      <div class="arc-cell">Evaluate</div>
+      <div class="arc-cell">Shortlist</div>
+      <div class="arc-cell">Convert</div>
+      <div class="arc-cell">Post-sale</div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid)">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Emotion</div>
+      <div class="arc-cell"><div class="emotion">🤔</div><div class="emotion-label">Curious, cautious</div></div>
+      <div class="arc-cell"><div class="emotion">😊</div><div class="emotion-label">Engaged — SDG filters resonate</div></div>
+      <div class="arc-cell"><div class="emotion">🧐</div><div class="emotion-label">Scrutinising provenance claims</div></div>
+      <div class="arc-cell"><div class="emotion">✅</div><div class="emotion-label">Confident — brief is clear</div></div>
+      <div class="arc-cell"><div class="emotion">😌</div><div class="emotion-label">Relieved — process felt professional</div></div>
+      <div class="arc-cell"><div class="emotion">🎉</div><div class="emotion-label">Satisfied — report in hand</div></div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid); border-top:none">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Friction risk</div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Is this B2B or B2C?</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Too many products, no context</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Are SDG claims verified?</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Form too long / generic</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Slow follow-up kills trust</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Report not in right format</div></div>
+    </div>
+  </div>
+
+  <!-- Touchpoint Detail -->
+  <div class="touchpoint-grid" style="grid-template-columns: repeat(3,1fr); margin-top:2rem">
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 1–2 · Awareness</div>
+      <div class="tp-page">Homepage → Services/Procurement</div>
+      <div class="tp-action">Hero establishes B2B positioning. Service pillar card confirms "Corporate Gifting" persona. Trust signals: impact numbers bar, verified badge system.</div>
+      <span class="tp-intent">Intent: orientation</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 3–4 · Consideration</div>
+      <div class="tp-page">Marketplace → Product Detail</div>
+      <div class="tp-action">SDG filters and artisan origin data answer "is this legit?" The product detail page converts skepticism — artisan story, SDG targets, material traceability make the claim defensible.</div>
+      <span class="tp-intent">Intent: due diligence</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 5–6 · Conversion</div>
+      <div class="tp-page">Procurement Brief Form</div>
+      <div class="tp-action">Structured intake form (not a generic "contact us") signals professionalism. SDG preference field is the key differentiator — it makes the buyer feel understood and positions AHANA as a specialist, not a vendor.</div>
+      <span class="tp-intent">Intent: commit</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 7 · Follow-up</div>
+      <div class="tp-page">Email / WhatsApp (offsite)</div>
+      <div class="tp-action">48-hour curated selection is the highest-stakes touchpoint. Response speed and curation quality determine whether the client proceeds. Template: brief recap → curated selection with SDG tags → pricing framework → next step CTA.</div>
+      <span class="tp-intent">Intent: evaluate proposal</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 8 · Close</div>
+      <div class="tp-page">Custom Quote → Confirmed Order</div>
+      <div class="tp-action">Quote includes: unit pricing, MOQ confirmation, custom branding options, lead time, and a preview of the impact report format. Removes final objections before commitment.</div>
+      <span class="tp-intent">Intent: approve &amp; commit</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 9 · Outcome</div>
+      <div class="tp-page">Delivery + Impact Report</div>
+      <div class="tp-action">Impact report is the product's second act. It travels from procurement into the ESG team's disclosure. It creates a second internal champion. It justifies the next order. Design it to be share-ready, not just readable.</div>
+      <span class="tp-intent">Intent: report &amp; repeat</span>
+    </div>
+  </div>
+
+  <!-- Outcome ribbon -->
+  <div class="outcome-ribbon" style="background:var(--accent-dk); border-radius:2px">
+    <div>
+      <h4>Journey Outcome</h4>
+      <p>Verified ethical products delivered on time with a purchase-specific SDG impact report — ready for inclusion in the buyer's ESG annual disclosure. Repeat procurement relationship established.</p>
+    </div>
+    <div class="outcome-metrics">
+      <div class="outcome-metric"><div class="val">48h</div><div class="lbl">Brief response time</div></div>
+      <div class="outcome-metric"><div class="val">9</div><div class="lbl">Journey steps</div></div>
+      <div class="outcome-metric"><div class="val">SDG 5+8</div><div class="lbl">Primary alignment</div></div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JOURNEY 2 — ESG / CSR OFFICER
+════════════════════════════════════════════════════════ -->
+<section class="journey-section j2-color" id="j2">
+
+  <div class="journey-header">
+    <div class="persona-badge">📊</div>
+    <div>
+      <span class="persona-role" style="color:#2c7bb6">Journey 2</span>
+      <h2>ESG / CSR Officer</h2>
+      <p>An ESG or CSR team member at a mid-to-large corporation responsible for sustainability reporting. Needs procurement that generates verifiable SDG data — not just "sustainable" labels. The blocker they face: impact claims that can't survive auditor scrutiny. AHANA solves this by giving them the evidence chain.</p>
+    </div>
+  </div>
+
+  <div class="flow-track">
+    <div class="flow-row">
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">1</div>
+          <span class="node-icon">🏠</span>
+          <div class="node-label">Homepage</div>
+          <div class="node-sub">Values strip, impact numbers, SDG teaser</div>
+        </div>
+        <div class="flow-annotation">SDG language in hero triggers recognition</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2c7bb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">2</div>
+          <span class="node-icon">🌍</span>
+          <div class="node-label">Impact</div>
+          <div class="node-sub">Impact areas, SDG methodology overview</div>
+        </div>
+        <div class="flow-annotation">Validates credibility of impact claims</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2c7bb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">3</div>
+          <span class="node-icon">🎯</span>
+          <div class="node-label">SDG Framework</div>
+          <div class="node-sub">UNDP methodology, evidence-based tagging, target-level mapping</div>
+        </div>
+        <div class="flow-annotation">Critical page — determines whether AHANA is audit-grade</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2c7bb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">4</div>
+          <span class="node-icon">📊</span>
+          <div class="node-label">Services / ESG Support</div>
+          <div class="node-sub">Deliverables, impact report mockup, SDG matrix</div>
+        </div>
+        <div class="flow-annotation">Sees exactly what they'll receive</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2c7bb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-action" style="position:relative">
+          <div class="step-num-badge">5</div>
+          <span class="node-icon">⬇️</span>
+          <div class="node-label">Download Impact Report Sample</div>
+          <div class="node-sub">Email-gated PDF — lead capture</div>
+        </div>
+        <div class="flow-annotation">Soft conversion — high intent signal</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#2c7bb6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-outcome" style="position:relative">
+          <div class="step-num-badge" style="background:white; color:#2c7bb6">6</div>
+          <span class="node-icon">🤝</span>
+          <div class="node-label" style="color:white">Request ESG Assessment → Onboarded</div>
+          <div class="node-sub" style="color:rgba(255,255,255,0.75)">Intake form → AHANA ESG client</div>
+        </div>
+        <div class="flow-annotation">Hard conversion — ongoing relationship</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Emotion arc -->
+  <div class="emotion-arc">
+    <div class="arc-row arc-header">
+      <div class="arc-cell" style="flex:0.5; min-width:80px">Phase</div>
+      <div class="arc-cell">Arrive</div>
+      <div class="arc-cell">Explore Impact</div>
+      <div class="arc-cell">Evaluate SDG</div>
+      <div class="arc-cell">Review Service</div>
+      <div class="arc-cell">Download</div>
+      <div class="arc-cell">Onboard</div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid)">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Emotion</div>
+      <div class="arc-cell"><div class="emotion">🤔</div><div class="emotion-label">Skeptical of impact claims</div></div>
+      <div class="arc-cell"><div class="emotion">😮</div><div class="emotion-label">Surprised by depth of methodology</div></div>
+      <div class="arc-cell"><div class="emotion">🧐</div><div class="emotion-label">Testing against GRI / UNGC</div></div>
+      <div class="arc-cell"><div class="emotion">😊</div><div class="emotion-label">Report mockup removes doubt</div></div>
+      <div class="arc-cell"><div class="emotion">✅</div><div class="emotion-label">Committed — has evidence to show manager</div></div>
+      <div class="arc-cell"><div class="emotion">🤝</div><div class="emotion-label">Partnership begins</div></div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid); border-top:none">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Friction risk</div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Another greenwashing vendor</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Vague impact language</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">No mention of GRI / UNDP methodology</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">No sample report to evaluate</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Gate requires too much info</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Assessment scope unclear</div></div>
+    </div>
+  </div>
+
+  <div class="touchpoint-grid" style="grid-template-columns: repeat(3,1fr); margin-top:2rem">
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 1–2 · Discovery</div>
+      <div class="tp-page">Homepage → Impact</div>
+      <div class="tp-action">The ESG officer reads the values strip and impact numbers bar — they are checking for specificity. "340+ artisan producers" and "9 SDGs addressed" signals rigour. Vague claims would lose them immediately.</div>
+      <span class="tp-intent">Intent: filter for credibility</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 3 · Critical evaluation</div>
+      <div class="tp-page">SDG Framework Page</div>
+      <div class="tp-action">The highest-stakes page for this persona. Must reference UNDP methodology, distinguish between SDG goal alignment and SDG target attribution, and be explicit about what evidence is required. Self-certification is an immediate disqualifier.</div>
+      <span class="tp-intent">Intent: audit methodology</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 4 · Service review</div>
+      <div class="tp-page">ESG Support Page</div>
+      <div class="tp-action">The deliverables list and impact report mockup are the conversion engine. The ESG officer needs to visualise themselves submitting this report to their auditor. The closer the mockup resembles GRI disclosure format, the faster they convert.</div>
+      <span class="tp-intent">Intent: validate deliverables</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 5 · Soft convert</div>
+      <div class="tp-page">Download Report Sample</div>
+      <div class="tp-action">Email gate should ask for: work email, company, and reporting framework (GRI / UNGC / TCFD). This segments the lead precisely and enables a personalised follow-up. Downloading is a strong buying signal.</div>
+      <span class="tp-intent">Intent: evaluate before committing</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 6 · Hard convert</div>
+      <div class="tp-page">ESG Assessment Request</div>
+      <div class="tp-action">Assessment form asks for reporting framework, impact outcomes needed, and procurement scope. This positions AHANA as consultative, not transactional. The output is an onboarding call, not a price quote.</div>
+      <span class="tp-intent">Intent: begin partnership</span>
+    </div>
+    <div class="touchpoint-card" style="background:var(--cream)">
+      <div class="tp-step">Key design note</div>
+      <div class="tp-page">Language precision matters</div>
+      <div class="tp-action">This persona will catch sloppy SDG language instantly. "We support SDG 5" must become "We address SDG target 5.1 — end discrimination — through verified women-led cooperatives." Every claim must be traceable to a target, not just a goal number.</div>
+      <span class="tp-intent" style="background:#fdebd0; color:#c0671b">Design requirement</span>
+    </div>
+  </div>
+
+  <div class="outcome-ribbon" style="background:#2c7bb6; border-radius:2px">
+    <div>
+      <h4>Journey Outcome</h4>
+      <p>ESG officer onboarded as AHANA client. Procurement spend generates quarterly SDG attribution reports formatted to their disclosure framework — feeding directly into the company's GRI, UNGC, or TCFD publication.</p>
+    </div>
+    <div class="outcome-metrics">
+      <div class="outcome-metric"><div class="val">6</div><div class="lbl">Journey steps</div></div>
+      <div class="outcome-metric"><div class="val">GRI-ready</div><div class="lbl">Report format</div></div>
+      <div class="outcome-metric"><div class="val">Ongoing</div><div class="lbl">Relationship type</div></div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JOURNEY 3 — SUPPLY CHAIN CONSULTANT
+════════════════════════════════════════════════════════ -->
+<section class="journey-section j3-color" id="j3">
+
+  <div class="journey-header">
+    <div class="persona-badge">🔗</div>
+    <div>
+      <span class="persona-role" style="color:#e67e22">Journey 3</span>
+      <h2>Supply Chain Consultant</h2>
+      <p>An independent or in-house supply chain professional advising businesses entering or expanding their sourcing in Southeast Asia. Needs a credible geographic partner with on-ground producer access, a verifiable vetting methodology, and the ability to execute — not just advise.</p>
+    </div>
+  </div>
+
+  <div class="flow-track">
+    <div class="flow-row">
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">1</div>
+          <span class="node-icon">🏠</span>
+          <div class="node-label">Homepage</div>
+          <div class="node-sub">Service pillars, partner network, geographic scope</div>
+        </div>
+        <div class="flow-annotation">Scans for geographic depth — not just products</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">2</div>
+          <span class="node-icon">🗺️</span>
+          <div class="node-label">Services / Supply Chain Advisory</div>
+          <div class="node-sub">Service tiers, geographic expertise, expertise narrative</div>
+        </div>
+        <div class="flow-annotation">Validates AHANA as specialist, not generalist</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">3</div>
+          <span class="node-icon">📍</span>
+          <div class="node-label">Geographic Focus</div>
+          <div class="node-sub">Province map, 18 regions, local language, on-ground presence</div>
+        </div>
+        <div class="flow-annotation">Proof of genuine on-ground network</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">4</div>
+          <span class="node-icon">🔍</span>
+          <div class="node-label">Vetting Methodology</div>
+          <div class="node-sub">5-point framework, site visits, evidence criteria</div>
+        </div>
+        <div class="flow-annotation">Decides AHANA is rigorous enough to recommend</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#e67e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-outcome" style="position:relative">
+          <div class="step-num-badge" style="background:white; color:#e67e22">5</div>
+          <span class="node-icon">📩</span>
+          <div class="node-label" style="color:white">Submit Inquiry → Engagement Begins</div>
+          <div class="node-sub" style="color:rgba(255,255,255,0.75)">Project type, scope, discovery call booked</div>
+        </div>
+        <div class="flow-annotation">Conversion — consultative relationship</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Emotion arc -->
+  <div class="emotion-arc">
+    <div class="arc-row arc-header">
+      <div class="arc-cell" style="flex:0.5; min-width:80px">Phase</div>
+      <div class="arc-cell">Arrive</div>
+      <div class="arc-cell">Service review</div>
+      <div class="arc-cell">Geographic depth</div>
+      <div class="arc-cell">Methodology</div>
+      <div class="arc-cell">Convert</div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid)">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Emotion</div>
+      <div class="arc-cell"><div class="emotion">🕵️</div><div class="emotion-label">Evaluating fast — professional lens</div></div>
+      <div class="arc-cell"><div class="emotion">🤔</div><div class="emotion-label">Does AHANA really know the field?</div></div>
+      <div class="arc-cell"><div class="emotion">😮</div><div class="emotion-label">18 provinces — more depth than expected</div></div>
+      <div class="arc-cell"><div class="emotion">✅</div><div class="emotion-label">5-point vetting framework is credible</div></div>
+      <div class="arc-cell"><div class="emotion">🤝</div><div class="emotion-label">AHANA is a serious partner</div></div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid); border-top:none">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Friction risk</div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Looks like a consumer shop</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Advisory buried in services nav</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Map is decorative, not informative</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Methodology reads as marketing copy</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Generic contact form undermines positioning</div></div>
+    </div>
+  </div>
+
+  <div class="touchpoint-grid" style="grid-template-columns: repeat(3,1fr); margin-top:2rem">
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 1–2 · Qualification</div>
+      <div class="tp-page">Homepage → Supply Chain Advisory</div>
+      <div class="tp-action">This persona qualifies AHANA within the first 30 seconds. The homepage must signal B2B depth — not product SKUs. The supply chain advisory page needs to lead with geographic specificity, not generic "we help you source ethically."</div>
+      <span class="tp-intent">Intent: fast qualification</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 3 · Geographic proof</div>
+      <div class="tp-page">Interactive/illustrated Province Map</div>
+      <div class="tp-action">The map section is the single highest-value trust asset for this persona. Province-level specificity (Sulawesi, Kalimantan, NTT, Papua) signals actual field presence. Decorative maps are immediately spotted as placeholders — the V1 map placeholder must note "real data coming."</div>
+      <span class="tp-intent">Intent: verify depth</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 4 · Methodology deep-dive</div>
+      <div class="tp-page">Vetting Methodology Section</div>
+      <div class="tp-action">The 5-point vetting framework must be written with practitioner precision: "wage levels vs. regional benchmarks" not "fair wages." "Origin of all primary materials — provenance claims must be evidenced, not stated" not "traceable materials." The bar is technical writing, not copywriting.</div>
+      <span class="tp-intent">Intent: peer review</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 5 · Convert</div>
+      <div class="tp-page">Advisory Inquiry Form</div>
+      <div class="tp-action">Form must ask for project type and scope — "Producer Scouting", "Traceability Support", "Sourcing Strategy." A discovery call is the right CTA, not a quote. The consultant wants a conversation, not a transaction. Response from a named person (not "the AHANA team") increases trust.</div>
+      <span class="tp-intent">Intent: begin dialogue</span>
+    </div>
+    <div class="touchpoint-card" style="background:var(--cream)">
+      <div class="tp-step">Design note</div>
+      <div class="tp-page">Language register</div>
+      <div class="tp-action">Write for a supply chain practitioner: "producer capacity assessment", "certification gap analysis", "Rainforest Alliance audit coordination." Avoid consumer-grade language like "discover amazing artisans." This persona exits immediately when the content reads as lifestyle marketing.</div>
+      <span class="tp-intent" style="background:#fdebd0; color:#c0671b">Design requirement</span>
+    </div>
+    <div class="touchpoint-card" style="background:var(--cream)">
+      <div class="tp-step">Design note</div>
+      <div class="tp-page">Sub-brand consideration</div>
+      <div class="tp-action">The supply chain advisory service should eventually carry a distinct sub-brand signal — "AHANA Advisory" — to signal professional services vs. procurement marketplace. This creates the right mental model for a B2B consultant evaluating AHANA as a project partner, not a product vendor.</div>
+      <span class="tp-intent" style="background:#fdebd0; color:#c0671b">Future consideration</span>
+    </div>
+  </div>
+
+  <div class="outcome-ribbon" style="background:#e67e22; border-radius:2px">
+    <div>
+      <h4>Journey Outcome</h4>
+      <p>Discovery call booked. Advisory engagement scoped and contracted. AHANA's on-ground team leads producer identification and vetting for the consultant's client project.</p>
+    </div>
+    <div class="outcome-metrics">
+      <div class="outcome-metric"><div class="val">5</div><div class="lbl">Journey steps</div></div>
+      <div class="outcome-metric"><div class="val">30 min</div><div class="lbl">Discovery call target</div></div>
+      <div class="outcome-metric"><div class="val">Project</div><div class="lbl">Engagement type</div></div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JOURNEY 4 — EVENT PLANNER
+════════════════════════════════════════════════════════ -->
+<section class="journey-section j4-color" id="j4">
+
+  <div class="journey-header">
+    <div class="persona-badge">🎪</div>
+    <div>
+      <span class="persona-role" style="color:#8e44ad">Journey 4</span>
+      <h2>Event Planner</h2>
+      <p>A corporate event director or external event agency sourcing merchandise, delegate gifts, or venue décor for a specific upcoming event. Time-pressured, quantity-conscious, and increasingly asked by clients to demonstrate sustainability credentials. Needs speed, minimum order flexibility, and a brief process that doesn't require starting from scratch.</p>
+    </div>
+  </div>
+
+  <div class="flow-track">
+    <div class="flow-row">
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">1</div>
+          <span class="node-icon">🏠</span>
+          <div class="node-label">Homepage</div>
+          <div class="node-sub">Hero, service pillars CTA</div>
+        </div>
+        <div class="flow-annotation">Arrives via LinkedIn / referral</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#8e44ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">2</div>
+          <span class="node-icon">🛒</span>
+          <div class="node-label">Services / Procurement</div>
+          <div class="node-sub">"Event Organizers" persona tile identified</div>
+        </div>
+        <div class="flow-annotation">"Event Organizers" tile confirms fit</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#8e44ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-page" style="position:relative">
+          <div class="step-num-badge">3</div>
+          <span class="node-icon">🏷️</span>
+          <div class="node-label">SDG Marketplace</div>
+          <div class="node-sub">Filtered by category + MOQ</div>
+        </div>
+        <div class="flow-annotation">Category + MOQ filters are critical</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#8e44ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-action" style="position:relative">
+          <div class="step-num-badge">4</div>
+          <span class="node-icon">🧺</span>
+          <div class="node-label">Build Sourcing Wishlist</div>
+          <div class="node-sub">Multi-product shortlist across partners</div>
+        </div>
+        <div class="flow-annotation">Replaces cart — B2B intent signal</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#8e44ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-comms" style="position:relative">
+          <div class="step-num-badge">5</div>
+          <span class="node-icon">💬</span>
+          <div class="node-label">AHANA Follow-up</div>
+          <div class="node-sub">Curated event pack + quote within 48h</div>
+        </div>
+        <div class="flow-annotation">Speed is everything for this persona</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#8e44ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-comms" style="position:relative">
+          <div class="step-num-badge">6</div>
+          <span class="node-icon">✏️</span>
+          <div class="node-label">Custom Brief Submitted</div>
+          <div class="node-sub">Occasion type, branding, timeline, qty</div>
+        </div>
+        <div class="flow-annotation">Refinement — event-specific details</div>
+      </div>
+      <div class="flow-arrow">
+        <svg viewBox="0 0 32 16" fill="none"><path d="M0 8h28M22 2l8 6-8 6" stroke="#8e44ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="flow-item">
+        <div class="flow-node node-type-outcome" style="position:relative">
+          <div class="step-num-badge" style="background:white; color:#8e44ad">7</div>
+          <span class="node-icon">🎉</span>
+          <div class="node-label" style="color:white">Event Fulfilled + Impact Proof</div>
+          <div class="node-sub" style="color:rgba(255,255,255,0.75)">Branded packaging + SDG impact summary</div>
+        </div>
+        <div class="flow-annotation">Outcome — event success + client story</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Emotion arc -->
+  <div class="emotion-arc">
+    <div class="arc-row arc-header">
+      <div class="arc-cell" style="flex:0.5; min-width:80px">Phase</div>
+      <div class="arc-cell">Arrive</div>
+      <div class="arc-cell">Persona match</div>
+      <div class="arc-cell">Browse catalog</div>
+      <div class="arc-cell">Shortlist</div>
+      <div class="arc-cell">Brief</div>
+      <div class="arc-cell">Delivery</div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid)">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Emotion</div>
+      <div class="arc-cell"><div class="emotion">⚡</div><div class="emotion-label">Time pressure — needs to move fast</div></div>
+      <div class="arc-cell"><div class="emotion">😌</div><div class="emotion-label">Relieved — "Event Organizers" tile confirms fit</div></div>
+      <div class="arc-cell"><div class="emotion">🧐</div><div class="emotion-label">Checking MOQ and lead time first</div></div>
+      <div class="arc-cell"><div class="emotion">😊</div><div class="emotion-label">Wishlist feature removes complexity</div></div>
+      <div class="arc-cell"><div class="emotion">✅</div><div class="emotion-label">Brief form asks the right questions</div></div>
+      <div class="arc-cell"><div class="emotion">🎉</div><div class="emotion-label">Client impressed — repeat business</div></div>
+    </div>
+    <div class="arc-row" style="border:1px solid var(--mid); border-top:none">
+      <div class="arc-cell" style="flex:0.5; min-width:80px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); display:flex; align-items:center">Friction risk</div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">No events persona visible</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Service page is too mission-heavy</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">No MOQ filter visible</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Wishlist not available, just "add to cart"</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Brief form asks for SDG — unfamiliar</div></div>
+      <div class="arc-cell"><div style="font-size:0.7rem; color:#c0392b">Lead time missed</div></div>
+    </div>
+  </div>
+
+  <div class="touchpoint-grid" style="grid-template-columns: repeat(3,1fr); margin-top:2rem">
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 1–2 · Persona matching</div>
+      <div class="tp-page">Homepage → Procurement / Events tile</div>
+      <div class="tp-action">The "Event Organizers" persona tile on the procurement page is critical for this persona. Without explicit event language, they assume AHANA is an office procurement tool and bounce. Tile should mention: sustainable event merchandise, delegate gifts, MOQs from 50 units, branded packaging.</div>
+      <span class="tp-intent">Intent: confirm relevance fast</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 3 · Catalog browsing</div>
+      <div class="tp-page">Marketplace with category + MOQ filter</div>
+      <div class="tp-action">MOQ is the first filter this persona reaches for. If it's buried or absent, they'll email to ask and lose time. The filter must surface as a top-level option alongside SDG. "Bulk (50+)" and "Custom MOQ" options need to be explicit. Categories should include "Gift Bundles" as a dedicated type.</div>
+      <span class="tp-intent">Intent: filter for event suitability</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 4 · Wishlist behaviour</div>
+      <div class="tp-page">Sourcing Wishlist (B2B cart equivalent)</div>
+      <div class="tp-action">"Add to Procurement Brief" must be positioned alongside — not instead of — "Add to Wishlist". The wishlist lets an event planner curate 8–12 options to present to their client before committing. It's a B2B shortlisting behaviour. Triggering an RFQ too early kills the process.</div>
+      <span class="tp-intent">Intent: curate a shortlist</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Steps 5–6 · Brief process</div>
+      <div class="tp-page">Brief form — Occasion type: Event</div>
+      <div class="tp-action">The intake form's "Occasion Type" dropdown must include events as a first-class option. Event-specific fields should conditionally appear: number of delegates, event type (conference / gala / corporate retreat), custom packaging required (Y/N), branding assets uploadable. SDG preference should have "No preference — let AHANA curate" as the default option for this persona.</div>
+      <span class="tp-intent">Intent: specify event requirements</span>
+    </div>
+    <div class="touchpoint-card">
+      <div class="tp-step">Step 7 · Outcome</div>
+      <div class="tp-page">Delivery + branded event pack</div>
+      <div class="tp-action">Delivery includes: custom branded packaging, artisan story card per product (a delegate talking point), and a one-page impact summary formatted for the event program. This creates content for the event itself — AHANA becomes part of the event's story, not just its supply chain.</div>
+      <span class="tp-intent">Intent: event success + client retention</span>
+    </div>
+    <div class="touchpoint-card" style="background:var(--cream)">
+      <div class="tp-step">Design note</div>
+      <div class="tp-page">Speed as UX principle</div>
+      <div class="tp-action">Event planners operate on 2–8 week timelines, not 3-month procurement cycles. Every friction point costs a booking. Priority: MOQ visible on product cards, lead time stated upfront, brief form submittable in under 4 minutes. 48-hour response SLA must be honoured — this persona will go elsewhere if it slips to 72+.</div>
+      <span class="tp-intent" style="background:#f0e6f6; color:#7d3c98">Design requirement</span>
+    </div>
+  </div>
+
+  <div class="outcome-ribbon" style="background:#8e44ad; border-radius:2px">
+    <div>
+      <h4>Journey Outcome</h4>
+      <p>Event fulfilled with curated artisan merchandise, custom branding, and an impact summary page for the event program. Client receives a talking point — not just a product.</p>
+    </div>
+    <div class="outcome-metrics">
+      <div class="outcome-metric"><div class="val">7</div><div class="lbl">Journey steps</div></div>
+      <div class="outcome-metric"><div class="val">50+</div><div class="lbl">Min units</div></div>
+      <div class="outcome-metric"><div class="val">2–4wk</div><div class="lbl">Typical timeline</div></div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ── LEGEND / KEY ──────────────────────────────────────── -->
+<section class="section-tight" style="background:var(--black)">
+  <div class="container">
+    <span class="eyebrow" style="color:rgba(255,255,255,0.4)">Diagram Key</span>
+    <div style="display:flex; gap:2rem; flex-wrap:wrap; margin-top:1.5rem; align-items:center">
+      <div style="display:flex; align-items:center; gap:0.75rem">
+        <div class="flow-node node-type-page" style="width:80px; padding:0.5rem; background:var(--cream); border:1.5px solid var(--mid)">
+          <div style="font-size:0.65rem; font-weight:600; text-align:center; color:var(--black)">Page visit</div>
+        </div>
+        <span style="font-size:0.75rem; color:rgba(255,255,255,0.5)">User arrives at a platform page</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem">
+        <div class="flow-node node-type-action" style="width:80px; padding:0.5rem; color:var(--accent); border:2px solid var(--accent)">
+          <div style="font-size:0.65rem; font-weight:600; text-align:center">Active action</div>
+        </div>
+        <span style="font-size:0.75rem; color:rgba(255,255,255,0.5)">User takes a deliberate action</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem">
+        <div class="flow-node node-type-comms" style="width:80px; padding:0.5rem; color:var(--sdg-blue); border:2px dashed var(--sdg-blue)">
+          <div style="font-size:0.65rem; font-weight:600; text-align:center">Offsite comms</div>
+        </div>
+        <span style="font-size:0.75rem; color:rgba(255,255,255,0.5)">Communication outside the platform (email, WhatsApp)</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem">
+        <div class="flow-node node-type-outcome" style="width:80px; padding:0.5rem; background:var(--accent-dk)">
+          <div style="font-size:0.65rem; font-weight:600; text-align:center; color:white">Outcome</div>
+        </div>
+        <span style="font-size:0.75rem; color:rgba(255,255,255,0.5)">Journey conversion or final outcome</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand-name">AHANA</div>
+      <p>The trusted procurement and supply chain partner for businesses that want their spend to create measurable social and environmental impact.</p>
+    </div>
+    <div class="footer-col"><h5>Services</h5><ul>
+      <li><a href="services-procurement.html">B2B Procurement</a></li>
+      <li><a href="services-supply-chain.html">Supply Chain Advisory</a></li>
+      <li><a href="services-esg.html">ESG Support</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Marketplace</h5><ul>
+      <li><a href="marketplace.html">Browse by SDG</a></li>
+      <li><a href="marketplace.html#partners">Impact Partners</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>About</h5><ul>
+      <li><a href="about.html">Vision &amp; Mission</a></li>
+      <li><a href="about.html#team">Team</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Design</h5><ul>
+      <li><a href="user-journeys.html">User Journeys</a></li>
+      <li><a href="index.html">Homepage</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 AHANA Impact Commerce. Platform Design Document.</p>
+    <div class="sdg-badge"><span>SDG Aligned</span>
+      <div class="sdg-badge-dots">
+        <div class="sdg-dot" style="background:#e5243b"></div>
+        <div class="sdg-dot" style="background:#ff3a21"></div>
+        <div class="sdg-dot" style="background:#a21942"></div>
+        <div class="sdg-dot" style="background:#bf8b2e"></div>
+        <div class="sdg-dot" style="background:#56c02b"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Highlight active journey tab on scroll
+  const sections = ['overview','j1','j2','j3','j4'];
+  const tabs = document.querySelectorAll('.journey-nav-tab');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tabs.forEach(t => t.classList.remove('active'));
+        const match = document.querySelector(`.journey-nav-tab[href="#${e.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
