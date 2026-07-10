@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AHANA B2B Marketplace — Artisan Procurement Catalog</title>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root {
+    --bg:#faf7f1; --card:#fff; --ink:#1a1a1a; --muted:#6b6b6b;
+    --line:#e6e1d8; --accent:#6b4f2a; --accent2:#c69963; --hi:#fff7e0;
+    --good:#3d7a4a; --warn:#bf8b2e;
+    --sdg5:#ff3a21; --sdg8:#a21942; --sdg10:#dd1367; --sdg12:#bf8b2e;
+    --radius:10px; --shadow:0 2px 12px rgba(0,0,0,.06);
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:14px; line-height:1.6; background:var(--bg); color:var(--ink); }
+  a { color:inherit; text-decoration:none; }
+  button { cursor:pointer; font-family:inherit; font-size:14px; border:none; }
+
+  /* NAV */
+  #nav {
+    position:sticky; top:0; z-index:200;
+    background:var(--card); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:16px; padding:0 24px; height:54px;
+  }
+  .nav-brand { font-size:17px; font-weight:700; color:var(--accent); cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .nav-dot { width:10px; height:10px; border-radius:50%; background:var(--accent2); }
+  .nav-bc { font-size:13px; color:var(--muted); flex:1; }
+  .nav-bc span { color:var(--accent); font-weight:500; }
+  .nav-right { display:flex; align-items:center; gap:12px; margin-left:auto; }
+  .nav-partner { background:var(--accent); color:#fff; padding:6px 14px; border-radius:6px; font-size:13px; font-weight:500; }
+  .nav-partner:hover { background:#5a4023; }
+  .btn-brief {
+    background:var(--hi); border:1.5px solid var(--accent2); color:var(--accent);
+    padding:6px 14px; border-radius:6px; font-weight:600; font-size:13px;
+    display:flex; align-items:center; gap:6px; position:relative;
+  }
+  .btn-brief:hover { background:var(--accent); color:#fff; }
+  .brief-count {
+    background:var(--accent); color:#fff; border-radius:50%; width:18px; height:18px;
+    font-size:11px; display:inline-flex; align-items:center; justify-content:center; font-weight:700;
+  }
+
+  /* TOOLBAR */
+  #toolbar {
+    position:sticky; top:54px; z-index:100;
+    background:var(--card); border-bottom:1px solid var(--line);
+    padding:10px 24px; display:flex; flex-direction:column; gap:8px;
+  }
+  #toolbar input[type=search] {
+    width:100%; max-width:480px; padding:8px 14px;
+    border:1.5px solid var(--line); border-radius:7px; background:var(--bg);
+    font-size:13px; color:var(--ink); outline:none;
+  }
+  #toolbar input[type=search]:focus { border-color:var(--accent2); }
+  .pill-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .pill-label { font-size:12px; color:var(--muted); font-weight:500; min-width:60px; }
+  .pill {
+    padding:4px 12px; border-radius:20px; border:1.5px solid var(--line);
+    background:#fff; font-size:12px; font-weight:500; cursor:pointer; transition:all .15s;
+    color:var(--ink);
+  }
+  .pill:hover { border-color:var(--accent2); }
+  .pill.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .pill.sdg5.on { background:var(--sdg5); border-color:var(--sdg5); color:#fff; }
+  .pill.sdg8.on { background:var(--sdg8); border-color:var(--sdg8); color:#fff; }
+  .pill.sdg10.on { background:var(--sdg10); border-color:var(--sdg10); color:#fff; }
+  .pill.sdg12.on { background:var(--sdg12); border-color:var(--sdg12); color:#fff; }
+
+  /* HERO */
+  #hero {
+    background:linear-gradient(135deg,#2d1f0e,#5a3d1e);
+    color:#fff; padding:40px 24px 36px;
+  }
+  .hero-headline { font-size:clamp(1.4rem,3vw,2rem); font-weight:700; margin-bottom:8px; }
+  .hero-sub { font-size:14px; color:#c9b89a; max-width:540px; margin-bottom:20px; }
+  .stats-bar { display:flex; flex-wrap:wrap; gap:24px; }
+  .stat-item { display:flex; flex-direction:column; gap:2px; }
+  .stat-val { font-size:20px; font-weight:700; color:var(--accent2); }
+  .stat-lbl { font-size:11px; color:#9e8a72; text-transform:uppercase; letter-spacing:.04em; }
+  .hero-quote {
+    margin-top:20px; border-left:3px solid var(--accent2); padding-left:14px;
+    font-style:italic; font-size:13px; color:#c9b89a; max-width:460px;
+  }
+
+  /* CATALOG GRID */
+  #catalog { padding:24px; }
+  #grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+  }
+  @media(max-width:1080px){ #grid { grid-template-columns:repeat(3,1fr); } }
+  @media(max-width:760px){ #grid { grid-template-columns:repeat(2,1fr); } }
+
+  .card {
+    background:var(--card); border-radius:var(--radius); border:1.5px solid var(--line);
+    overflow:hidden; cursor:pointer; transition:all .18s;
+  }
+  .card:hover { transform:translateY(-3px); box-shadow:0 8px 22px rgba(0,0,0,.08); border-color:#d4ccba; }
+  .card.hidden { display:none; }
+
+  .card-photo {
+    height:160px; background:linear-gradient(135deg,#f7eeda,#ede1c5);
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px; position:relative;
+  }
+  .card-sdgs { position:absolute; top:8px; left:8px; display:flex; gap:4px; flex-wrap:wrap; }
+  .sdg-badge {
+    font-size:10px; font-weight:700; color:#fff; padding:2px 6px; border-radius:4px;
+    line-height:1.3;
+  }
+  .sdg-badge.sdg5 { background:var(--sdg5); }
+  .sdg-badge.sdg8 { background:var(--sdg8); }
+  .sdg-badge.sdg10 { background:var(--sdg10); }
+  .sdg-badge.sdg12 { background:var(--sdg12); }
+
+  .card-body { padding:12px 14px 14px; }
+  .card-name { font-weight:700; font-size:14px; margin-bottom:2px; }
+  .card-coop { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .card-price { font-size:15px; font-weight:700; color:var(--accent); }
+  .card-moq { font-size:11px; color:var(--muted); }
+  .card-hours {
+    display:inline-flex; align-items:center; gap:4px;
+    background:#eef6f0; color:var(--good); font-size:11px; font-weight:600;
+    padding:3px 8px; border-radius:20px; margin-bottom:10px;
+  }
+  .card-actions { display:flex; gap:8px; align-items:center; }
+  .btn-add-brief {
+    flex:1; background:var(--accent); color:#fff;
+    padding:7px 0; border-radius:6px; font-size:12px; font-weight:600; text-align:center;
+    transition:background .15s;
+  }
+  .btn-add-brief:hover { background:#5a4023; }
+  .btn-wish {
+    background:none; border:1.5px solid var(--line); color:var(--muted);
+    padding:6px 8px; border-radius:6px; font-size:14px; transition:all .15s;
+  }
+  .btn-wish.wishlisted { color:#e05a5a; border-color:#e05a5a; }
+  .btn-wish:hover { border-color:var(--accent2); color:var(--accent); }
+
+  /* DETAIL VIEW */
+  #detail { display:none; padding:24px; max-width:1100px; margin:0 auto; }
+  .detail-grid { display:grid; grid-template-columns:340px 1fr; gap:28px; }
+  @media(max-width:860px){ .detail-grid { grid-template-columns:1fr; } }
+
+  .detail-left { }
+  .detail-photo {
+    height:360px; background:linear-gradient(135deg,#f7eeda,#ede1c5);
+    border-radius:var(--radius); display:flex; align-items:center; justify-content:center;
+    font-size:96px; margin-bottom:20px; border:1.5px solid var(--line);
+  }
+  .detail-name { font-size:22px; font-weight:700; margin-bottom:4px; }
+  .detail-meta { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  .detail-sdgs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .sdg-full {
+    font-size:11px; font-weight:700; color:#fff; padding:4px 10px; border-radius:5px; line-height:1.3;
+  }
+  .detail-price { font-size:26px; font-weight:700; color:var(--accent); margin-bottom:2px; }
+  .detail-moq-txt { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .detail-impact {
+    background:#eef6f0; color:var(--good); padding:8px 12px;
+    border-radius:7px; font-size:12px; font-weight:600; margin-bottom:16px;
+  }
+  .detail-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .qty-input {
+    width:70px; padding:7px 10px; border:1.5px solid var(--line);
+    border-radius:6px; font-size:14px; font-weight:600; text-align:center;
+    background:var(--bg); outline:none;
+  }
+  .qty-input:focus { border-color:var(--accent2); }
+  .btn-primary {
+    background:var(--accent); color:#fff; padding:8px 18px;
+    border-radius:6px; font-weight:600; font-size:13px; transition:background .15s;
+  }
+  .btn-primary:hover { background:#5a4023; }
+  .btn-back {
+    background:none; border:1.5px solid var(--line); color:var(--muted);
+    padding:8px 14px; border-radius:6px; font-size:13px; transition:all .15s;
+  }
+  .btn-back:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* TABS */
+  .tabs { background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .tab-bar { display:flex; border-bottom:1.5px solid var(--line); background:var(--hi); }
+  .tab-btn {
+    padding:10px 14px; font-size:13px; font-weight:500; color:var(--muted);
+    background:none; border:none; cursor:pointer; border-bottom:2.5px solid transparent;
+    transition:all .15s; white-space:nowrap;
+  }
+  .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  .tab-btn:hover { color:var(--accent); background:rgba(107,79,42,.05); }
+  .tab-panel { display:none; padding:18px; }
+  .tab-panel.active { display:block; }
+
+  /* CHART SVG */
+  .chart-wrap { overflow-x:auto; }
+  svg.chart { display:block; }
+  .stats-row { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; }
+  .stat-box { background:var(--bg); border:1.5px solid var(--line); border-radius:7px; padding:10px 14px; min-width:110px; }
+  .stat-box .sv { font-size:18px; font-weight:700; color:var(--accent); }
+  .stat-box .sl { font-size:11px; color:var(--muted); margin-top:2px; }
+  .stat-box .sv.pos { color:var(--good); }
+  .stat-box .sv.neg { color:#c0392b; }
+
+  /* CO-PURCHASE */
+  .cop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  @media(max-width:700px){ .cop-grid { grid-template-columns:1fr 1fr; } }
+  .cop-card {
+    border:1.5px solid var(--line); border-radius:8px; padding:10px; cursor:pointer;
+    transition:all .15s;
+  }
+  .cop-card:hover { border-color:var(--accent2); transform:translateY(-2px); }
+  .cop-icon { font-size:28px; text-align:center; margin-bottom:6px; }
+  .cop-name { font-size:12px; font-weight:700; margin-bottom:2px; }
+  .cop-info { font-size:11px; color:var(--muted); }
+  .cop-pct { font-size:11px; font-weight:700; color:var(--good); margin-top:4px; }
+  table.cop-table { width:100%; border-collapse:collapse; font-size:12px; }
+  table.cop-table th { background:var(--hi); padding:6px 10px; text-align:left; font-weight:600; color:var(--muted); border-bottom:1.5px solid var(--line); }
+  table.cop-table td { padding:6px 10px; border-bottom:1px solid var(--line); }
+  .cop-toggle { font-size:12px; color:var(--accent); cursor:pointer; margin-bottom:8px; display:inline-block; }
+  .cop-toggle:hover { text-decoration:underline; }
+
+  /* MAKER TAB */
+  .maker-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media(max-width:760px){ .maker-grid { grid-template-columns:1fr; } }
+  .maker-story { font-size:13px; color:var(--muted); font-style:italic; margin-bottom:12px; line-height:1.7; }
+  table.factbox { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:12px; }
+  table.factbox td { padding:5px 0; vertical-align:top; }
+  table.factbox td:first-child { color:var(--muted); font-weight:500; width:44%; }
+  .cert-pill {
+    display:inline-block; font-size:11px; font-weight:600; padding:2px 8px;
+    border-radius:20px; background:var(--hi); color:var(--accent); border:1px solid var(--accent2);
+    margin:2px 2px 2px 0;
+  }
+  .audit-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--good); margin-right:4px; vertical-align:middle; }
+  code.pid { font-family:monospace; font-size:11px; background:#f0ece4; padding:2px 6px; border-radius:4px; }
+  .minimap-wrap { border-radius:8px; overflow:hidden; border:1.5px solid var(--line); }
+  .minimap-note { font-size:11px; color:var(--muted); margin-top:4px; }
+  .sibling-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .sibling-card {
+    width:calc(50% - 5px); background:var(--bg); border:1.5px solid var(--line);
+    border-radius:7px; padding:8px; cursor:pointer; transition:all .15s;
+  }
+  .sibling-card:hover { border-color:var(--accent2); }
+  .sibling-icon { font-size:20px; margin-bottom:3px; }
+  .sibling-name { font-size:12px; font-weight:700; }
+  .sibling-price { font-size:12px; color:var(--accent); font-weight:600; }
+
+  /* BRIEF DRAWER */
+  #drawer-scrim {
+    position:fixed; inset:0; background:rgba(0,0,0,.3); z-index:300; display:none;
+  }
+  #drawer {
+    position:fixed; top:0; right:-400px; width:380px; height:100vh;
+    background:var(--card); z-index:301; border-left:1.5px solid var(--line);
+    display:flex; flex-direction:column; transition:right .25s ease;
+    overflow:hidden;
+  }
+  #drawer.open { right:0; }
+  .drawer-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; border-bottom:1.5px solid var(--line);
+  }
+  .drawer-title { font-size:15px; font-weight:700; }
+  .drawer-close { background:none; font-size:20px; color:var(--muted); padding:2px 6px; border-radius:4px; }
+  .drawer-close:hover { background:var(--line); }
+  .drawer-items { flex:1; overflow-y:auto; padding:16px 20px; }
+  .drawer-item { display:flex; gap:10px; align-items:flex-start; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .drawer-item-icon { font-size:24px; min-width:32px; }
+  .drawer-item-body { flex:1; }
+  .drawer-item-name { font-size:13px; font-weight:700; margin-bottom:2px; }
+  .drawer-item-coop { font-size:11px; color:var(--muted); margin-bottom:6px; }
+  .drawer-item-price { font-size:12px; color:var(--accent); font-weight:600; }
+  .drawer-item-row { display:flex; gap:8px; align-items:center; }
+  .dqty { width:54px; padding:4px 8px; border:1.5px solid var(--line); border-radius:5px; font-size:13px; text-align:center; }
+  .btn-rm { background:none; color:var(--muted); font-size:16px; padding:2px 6px; border-radius:4px; border:1px solid var(--line); }
+  .btn-rm:hover { background:#fde8e8; color:#c0392b; border-color:#c0392b; }
+  .drawer-empty { text-align:center; color:var(--muted); padding:40px 20px; font-size:13px; }
+  .drawer-footer { border-top:1.5px solid var(--line); padding:16px 20px; }
+  .summary-row { display:flex; justify-content:space-between; font-size:13px; padding:4px 0; }
+  .summary-row strong { font-weight:600; }
+  .sdg-tally { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0; }
+  .btn-quote {
+    width:100%; background:var(--accent); color:#fff; padding:12px;
+    border-radius:7px; font-size:14px; font-weight:700; text-align:center;
+    margin-top:10px; transition:background .15s;
+  }
+  .btn-quote:hover { background:#5a4023; }
+  .drawer-note { font-size:11px; color:var(--muted); text-align:center; margin-top:8px; }
+
+  /* FOOTER */
+  footer { text-align:center; padding:24px; border-top:1.5px solid var(--line); color:var(--muted); font-size:12px; margin-top:40px; }
+
+  /* UTILS */
+  h3.section-h { font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; margin-top:16px; }
+  .divider { height:1px; background:var(--line); margin:14px 0; }
+</style>
+
+<!-- ─── CSV DATA BLOCKS ─── -->
+
+<script type="text/csv" id="csv-items">
+item_id,item_name,category,price,producer_id,cooperative,region,sdg_tags,artisan_hours_per_unit,moq_units
+I01,Cotton Tee,Tops,29.0,P02,Yogyakarta Workshop,Yogyakarta,SDG8;SDG12,2.6,25
+I02,Slim Jeans,Bottoms,79.0,P06,Solo Heritage,Central Java,SDG8;SDG10,4.2,25
+I03,Linen Shirt,Tops,49.0,P01,Bali Artisan Cooperative,Bali,SDG8;SDG5;SDG12,3.8,25
+I04,Chino Shorts,Bottoms,39.0,P03,East Java Atelier,East Java,SDG8;SDG12,3.2,25
+I05,Summer Dress,Dresses,69.0,P01,Bali Artisan Cooperative,Bali,SDG8;SDG5;SDG12,4.2,50
+I06,Hoodie,Outerwear,59.0,P05,Lombok Weavers,NTB,SDG8;SDG10,4.8,50
+I07,Denim Jacket,Outerwear,99.0,P05,Lombok Weavers,NTB,SDG8;SDG10,5.6,50
+I08,Pleated Skirt,Bottoms,45.0,P03,East Java Atelier,East Java,SDG8;SDG5,3.6,25
+I09,Polo Shirt,Tops,35.0,P02,Yogyakarta Workshop,Yogyakarta,SDG8,2.8,25
+I10,Maxi Dress,Dresses,89.0,P04,Surabaya Studio,East Java,SDG8,4.6,50
+</script>
+
+<script type="text/csv" id="csv-producers">
+producer_id,cooperative,region,country,lat,lon,audit_status,audit_date,certifications,artisan_count,story_short
+P01,Bali Artisan Cooperative,Bali,Indonesia,-8.4095,115.1889,Verified,2026-03-12,Fair Trade;GOTS,24,Women-led weaving cooperative in Ubud; founded 2014.
+P02,Yogyakarta Workshop,Yogyakarta,Indonesia,-7.7956,110.3695,Verified,2026-02-28,Fair Trade,31,Family-run workshop specializing in batik tops.
+P03,East Java Atelier,East Java,Indonesia,-7.536,112.2384,Verified,2026-03-05,GOTS,18,Women-led atelier focused on tailored bottoms.
+P04,Surabaya Studio,East Java,Indonesia,-7.2575,112.7521,Verified,2026-04-02,Fair Trade,22,Premium evening-wear studio.
+P05,Lombok Weavers,NTB,Indonesia,-8.65,116.3242,Verified,2026-03-20,Fair Trade;Rainforest Alliance,27,Remote-region cooperative producing outerwear.
+P06,Solo Heritage,Central Java,Indonesia,-7.5666,110.8167,Verified,2026-03-18,Fair Trade,15,Heritage denim atelier in Solo.
+</script>
+
+<script type="text/csv" id="csv-transactions">
+date,customer_id,item_id,item_name,category,qty,price,producer_id,cooperative,region,country,sdg_tags,artisan_hours_per_unit,line_artisan_hours,moq_units
+2026-03-01,C001,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-01,C002,I03,Linen Shirt,Tops,1,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,3.8,25
+2026-03-01,C003,I05,Summer Dress,Dresses,2,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,8.4,50
+2026-03-01,C004,I02,Slim Jeans,Bottoms,1,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,4.2,25
+2026-03-01,C001,I03,Linen Shirt,Tops,1,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,3.8,25
+2026-03-01,C005,I06,Hoodie,Outerwear,2,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,9.6,50
+2026-03-01,C006,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-01,C007,I04,Chino Shorts,Bottoms,3,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,9.6,25
+2026-03-01,C008,I09,Polo Shirt,Tops,2,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,5.6,25
+2026-03-01,C009,I10,Maxi Dress,Dresses,1,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,4.6,50
+2026-03-02,C010,I01,Cotton Tee,Tops,3,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,7.8,25
+2026-03-02,C011,I08,Pleated Skirt,Bottoms,2,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,7.2,25
+2026-03-02,C012,I02,Slim Jeans,Bottoms,1,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,4.2,25
+2026-03-02,C013,I05,Summer Dress,Dresses,1,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,4.2,50
+2026-03-02,C003,I06,Hoodie,Outerwear,2,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,9.6,50
+2026-03-02,C014,I03,Linen Shirt,Tops,2,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,7.6,25
+2026-03-02,C015,I09,Polo Shirt,Tops,1,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,2.8,25
+2026-03-02,C016,I07,Denim Jacket,Outerwear,2,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,11.2,50
+2026-03-03,C017,I01,Cotton Tee,Tops,1,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,2.6,25
+2026-03-03,C018,I04,Chino Shorts,Bottoms,2,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,6.4,25
+2026-03-03,C019,I10,Maxi Dress,Dresses,1,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,4.6,50
+2026-03-03,C020,I03,Linen Shirt,Tops,3,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,11.4,25
+2026-03-03,C021,I06,Hoodie,Outerwear,1,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,4.8,50
+2026-03-03,C005,I02,Slim Jeans,Bottoms,2,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,8.4,25
+2026-03-03,C022,I05,Summer Dress,Dresses,2,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,8.4,50
+2026-03-04,C023,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-04,C024,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-04,C025,I08,Pleated Skirt,Bottoms,3,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,10.8,25
+2026-03-04,C026,I09,Polo Shirt,Tops,2,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,5.6,25
+2026-03-04,C027,I03,Linen Shirt,Tops,1,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,3.8,25
+2026-03-04,C028,I10,Maxi Dress,Dresses,2,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,9.2,50
+2026-03-04,C002,I06,Hoodie,Outerwear,1,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,4.8,50
+2026-03-05,C029,I02,Slim Jeans,Bottoms,3,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,12.6,25
+2026-03-05,C030,I04,Chino Shorts,Bottoms,1,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,3.2,25
+2026-03-05,C031,I05,Summer Dress,Dresses,2,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,8.4,50
+2026-03-05,C001,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-05,C032,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-05,C033,I03,Linen Shirt,Tops,2,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,7.6,25
+2026-03-05,C034,I08,Pleated Skirt,Bottoms,1,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,3.6,25
+2026-03-06,C035,I09,Polo Shirt,Tops,3,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,8.4,25
+2026-03-06,C036,I10,Maxi Dress,Dresses,1,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,4.6,50
+2026-03-06,C037,I06,Hoodie,Outerwear,2,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,9.6,50
+2026-03-06,C010,I02,Slim Jeans,Bottoms,1,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,4.2,25
+2026-03-06,C038,I05,Summer Dress,Dresses,3,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,12.6,50
+2026-03-06,C039,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-07,C040,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-07,C041,I03,Linen Shirt,Tops,1,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,3.8,25
+2026-03-07,C042,I04,Chino Shorts,Bottoms,2,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,6.4,25
+2026-03-07,C043,I08,Pleated Skirt,Bottoms,1,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,3.6,25
+2026-03-07,C044,I06,Hoodie,Outerwear,3,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,14.4,50
+2026-03-07,C045,I09,Polo Shirt,Tops,2,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,5.6,25
+2026-03-07,C011,I02,Slim Jeans,Bottoms,1,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,4.2,25
+2026-03-07,C046,I10,Maxi Dress,Dresses,2,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,9.2,50
+2026-03-08,C047,I05,Summer Dress,Dresses,1,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,4.2,50
+2026-03-08,C048,I07,Denim Jacket,Outerwear,2,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,11.2,50
+2026-03-08,C049,I01,Cotton Tee,Tops,3,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,7.8,25
+2026-03-08,C050,I03,Linen Shirt,Tops,2,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,7.6,25
+2026-03-08,C012,I06,Hoodie,Outerwear,1,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,4.8,50
+2026-03-08,C051,I04,Chino Shorts,Bottoms,2,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,6.4,25
+2026-03-08,C052,I09,Polo Shirt,Tops,1,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,2.8,25
+2026-03-09,C053,I02,Slim Jeans,Bottoms,3,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,12.6,25
+2026-03-09,C054,I10,Maxi Dress,Dresses,2,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,9.2,50
+2026-03-09,C013,I05,Summer Dress,Dresses,1,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,4.2,50
+2026-03-09,C055,I08,Pleated Skirt,Bottoms,2,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,7.2,25
+2026-03-09,C056,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-09,C057,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-09,C058,I03,Linen Shirt,Tops,1,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,3.8,25
+2026-03-10,C059,I06,Hoodie,Outerwear,2,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,9.6,50
+2026-03-10,C060,I04,Chino Shorts,Bottoms,1,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,3.2,25
+2026-03-10,C014,I09,Polo Shirt,Tops,3,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,8.4,25
+2026-03-10,C061,I02,Slim Jeans,Bottoms,2,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,8.4,25
+2026-03-10,C062,I10,Maxi Dress,Dresses,1,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,4.6,50
+2026-03-10,C063,I05,Summer Dress,Dresses,2,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,8.4,50
+2026-03-10,C064,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-11,C065,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-11,C066,I03,Linen Shirt,Tops,3,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,11.4,25
+2026-03-11,C067,I08,Pleated Skirt,Bottoms,1,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,3.6,25
+2026-03-11,C068,I06,Hoodie,Outerwear,2,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,9.6,50
+2026-03-11,C015,I04,Chino Shorts,Bottoms,2,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,6.4,25
+2026-03-11,C069,I09,Polo Shirt,Tops,1,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,2.8,25
+2026-03-11,C070,I02,Slim Jeans,Bottoms,3,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,12.6,25
+2026-03-12,C071,I10,Maxi Dress,Dresses,2,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,9.2,50
+2026-03-12,C072,I05,Summer Dress,Dresses,1,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,4.2,50
+2026-03-12,C073,I07,Denim Jacket,Outerwear,2,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,11.2,50
+2026-03-12,C001,I01,Cotton Tee,Tops,1,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,2.6,25
+2026-03-12,C074,I03,Linen Shirt,Tops,2,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,7.6,25
+2026-03-12,C075,I06,Hoodie,Outerwear,1,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,4.8,50
+2026-03-12,C016,I04,Chino Shorts,Bottoms,3,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,9.6,25
+2026-03-13,C076,I02,Slim Jeans,Bottoms,1,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,4.2,25
+2026-03-13,C077,I08,Pleated Skirt,Bottoms,2,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,7.2,25
+2026-03-13,C078,I09,Polo Shirt,Tops,3,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,8.4,25
+2026-03-13,C079,I10,Maxi Dress,Dresses,1,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,4.6,50
+2026-03-13,C080,I05,Summer Dress,Dresses,2,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,8.4,50
+2026-03-13,C081,I01,Cotton Tee,Tops,2,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,5.2,25
+2026-03-13,C082,I07,Denim Jacket,Outerwear,1,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,5.6,50
+2026-03-14,C083,I03,Linen Shirt,Tops,3,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,11.4,25
+2026-03-14,C084,I06,Hoodie,Outerwear,2,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,9.6,50
+2026-03-14,C085,I04,Chino Shorts,Bottoms,1,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,3.2,25
+2026-03-14,C086,I02,Slim Jeans,Bottoms,2,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,8.4,25
+2026-03-14,C017,I09,Polo Shirt,Tops,1,35.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8,2.8,2.8,25
+2026-03-14,C087,I10,Maxi Dress,Dresses,2,89.0,P04,Surabaya Studio,East Java,Indonesia,SDG8,4.6,9.2,50
+2026-03-14,C088,I08,Pleated Skirt,Bottoms,1,45.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG5,3.6,3.6,25
+2026-03-15,C089,I05,Summer Dress,Dresses,3,69.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,4.2,12.6,50
+2026-03-15,C090,I07,Denim Jacket,Outerwear,2,99.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,5.6,11.2,50
+2026-03-15,C091,I01,Cotton Tee,Tops,1,29.0,P02,Yogyakarta Workshop,Yogyakarta,Indonesia,SDG8;SDG12,2.6,2.6,25
+2026-03-15,C018,I03,Linen Shirt,Tops,2,49.0,P01,Bali Artisan Cooperative,Bali,Indonesia,SDG8;SDG5;SDG12,3.8,7.6,25
+2026-03-15,C092,I06,Hoodie,Outerwear,1,59.0,P05,Lombok Weavers,NTB,Indonesia,SDG8;SDG10,4.8,4.8,50
+2026-03-15,C093,I02,Slim Jeans,Bottoms,3,79.0,P06,Solo Heritage,Central Java,Indonesia,SDG8;SDG10,4.2,12.6,25
+2026-03-15,C094,I04,Chino Shorts,Bottoms,2,39.0,P03,East Java Atelier,East Java,Indonesia,SDG8;SDG12,3.2,6.4,25
+</script>
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <div class="nav-brand" onclick="goHome()">
+    <span class="nav-dot"></span>AHANA
+  </div>
+  <div class="nav-bc" id="breadcrumb">
+    <span>B2B Marketplace</span>
+  </div>
+  <div class="nav-right">
+    <a href="services-procurement.html#brief" class="nav-partner">Partner With Us</a>
+    <button class="btn-brief" onclick="openDrawer()">
+      🗂 Brief <span class="brief-count" id="brief-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HOME VIEW -->
+<div id="home-view">
+  <!-- HERO -->
+  <div id="hero">
+    <div class="hero-headline">Every artisan has a story you can verify.</div>
+    <div class="hero-sub">Procurement catalog for corporate buyers — SDG-aligned, audit-ready, impact-verified.</div>
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-item"><div class="stat-val" id="stat-skus">10</div><div class="stat-lbl">SKUs</div></div>
+      <div class="stat-item"><div class="stat-val" id="stat-coops">6</div><div class="stat-lbl">Cooperatives</div></div>
+      <div class="stat-item"><div class="stat-val" id="stat-hours">—</div><div class="stat-lbl">Logged Artisan Hours</div></div>
+      <div class="stat-item"><div class="stat-val" id="stat-gmv">—</div><div class="stat-lbl">90-Day GMV</div></div>
+    </div>
+    <div class="hero-quote">"Every piece has a maker. We help you find them — and prove it."</div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div id="toolbar">
+    <input type="search" id="search-input" placeholder="Search: linen / batik / SDG 8…" oninput="applyFilters()">
+    <div class="pill-row">
+      <span class="pill-label">Category</span>
+      <button class="pill on" data-cat="all" onclick="setCat('all')">All</button>
+      <button class="pill" data-cat="Tops" onclick="setCat('Tops')">Tops</button>
+      <button class="pill" data-cat="Bottoms" onclick="setCat('Bottoms')">Bottoms</button>
+      <button class="pill" data-cat="Dresses" onclick="setCat('Dresses')">Dresses</button>
+      <button class="pill" data-cat="Outerwear" onclick="setCat('Outerwear')">Outerwear</button>
+    </div>
+    <div class="pill-row">
+      <span class="pill-label">SDG</span>
+      <button class="pill on" data-sdg="all" onclick="setSdg('all')">All SDGs</button>
+      <button class="pill sdg5" data-sdg="SDG5" onclick="setSdg('SDG5')">SDG 5</button>
+      <button class="pill sdg8" data-sdg="SDG8" onclick="setSdg('SDG8')">SDG 8</button>
+      <button class="pill sdg10" data-sdg="SDG10" onclick="setSdg('SDG10')">SDG 10</button>
+      <button class="pill sdg12" data-sdg="SDG12" onclick="setSdg('SDG12')">SDG 12</button>
+    </div>
+  </div>
+
+  <!-- CATALOG -->
+  <div id="catalog">
+    <div id="grid"></div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="detail-view" style="display:none;">
+  <div id="detail"></div>
+</div>
+
+<!-- BRIEF DRAWER -->
+<div id="drawer-scrim" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-title">🗂 Your Sourcing Brief</div>
+    <button class="drawer-close" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-items" id="drawer-items"></div>
+  <div class="drawer-footer" id="drawer-footer"></div>
+</div>
+
+<footer>AHANA B2B Marketplace · Artisan-sourced · SDG-verified · Indonesia</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────
+const state = {
+  view: 'home',
+  selectedItem: null,
+  search: '',
+  filterCat: 'all',
+  filterSdg: 'all',
+  cart: {},    // { item_id: qty }
+  wishlist: new Set()
+};
+
+// ─────────────────────────────────────────────────────────────────
+// DATA STORES
+// ─────────────────────────────────────────────────────────────────
+let items = [];
+let producers = [];
+let transactions = [];
+let dailySales = {};    // { item_id: { date: qty } }
+let coPurchase = {};    // { item_id: { other_item_id: { count, pab } } }
+
+const ITEM_EMOJIS = {
+  I01:'👕', I02:'👖', I03:'👔', I04:'🩳',
+  I05:'👗', I06:'🧥', I07:'🧥', I08:'👘',
+  I09:'👕', I10:'👗'
+};
+
+const SDG_NAMES = {
+  SDG5:'SDG 5 Gender Equality',
+  SDG8:'SDG 8 Decent Work',
+  SDG10:'SDG 10 Reduced Inequalities',
+  SDG12:'SDG 12 Responsible Consumption'
+};
+
+const SDG_COLORS = { SDG5:'--sdg5', SDG8:'--sdg8', SDG10:'--sdg10', SDG12:'--sdg12' };
+
+// ─────────────────────────────────────────────────────────────────
+// CSV PARSING
+// ─────────────────────────────────────────────────────────────────
+function parseInlineCSV(id) {
+  const txt = document.getElementById(id).textContent.trim();
+  return Papa.parse(txt, { header:true, skipEmptyLines:true }).data;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SYNTHETIC TRANSACTION GENERATION (2026-03-16 to 2026-05-29)
+// ─────────────────────────────────────────────────────────────────
+function generateSyntheticTransactions() {
+  const start = new Date('2026-03-16');
+  const end   = new Date('2026-05-29');
+  const cids  = ['C001','C002','C003','C004','C005','C006','C007','C008','C009','C010',
+                  'C011','C012','C013','C014','C015','C016','C017','C018','C019','C020'];
+
+  // Compute per-item base avg qty from real data
+  const realAvg = {};
+  items.forEach(it => {
+    const rows = transactions.filter(t => t.item_id === it.item_id);
+    if (rows.length) {
+      const totalQty = rows.reduce((s,r) => s + parseInt(r.qty||1), 0);
+      realAvg[it.item_id] = Math.max(1, Math.round(totalQty / rows.length));
+    } else {
+      realAvg[it.item_id] = 2;
+    }
+  });
+
+  let cCounter = 100;
+  const synth = [];
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+    const dateStr = d.toISOString().slice(0,10);
+    items.forEach((it, idx) => {
+      // deterministic variation using date hash + item index
+      const dh = d.getDate() + d.getMonth()*31;
+      const variation = (dh + idx * 7) % 3; // 0, 1, or 2
+      const qty = Math.max(1, realAvg[it.item_id] + variation - 1);
+
+      const custIdx = (dh + idx * 13) % cids.length;
+      const cid = cids[custIdx];
+
+      synth.push({
+        date: dateStr,
+        customer_id: cid,
+        item_id: it.item_id,
+        item_name: it.item_name,
+        category: it.category,
+        qty: String(qty),
+        price: it.price,
+        producer_id: it.producer_id,
+        cooperative: it.cooperative,
+        region: it.region,
+        country: 'Indonesia',
+        sdg_tags: it.sdg_tags,
+        artisan_hours_per_unit: it.artisan_hours_per_unit,
+        line_artisan_hours: String((qty * parseFloat(it.artisan_hours_per_unit)).toFixed(1)),
+        moq_units: it.moq_units
+      });
+    });
+    cCounter++;
+  }
+  return synth;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// BUILD DAILY SALES MAP
+// ─────────────────────────────────────────────────────────────────
+function buildDailySales(allTx) {
+  const ds = {};
+  allTx.forEach(t => {
+    const qty = parseInt(t.qty) || 0;
+    if (!ds[t.item_id]) ds[t.item_id] = {};
+    ds[t.item_id][t.date] = (ds[t.item_id][t.date] || 0) + qty;
+  });
+  return ds;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// CO-PURCHASE MATRIX
+// ─────────────────────────────────────────────────────────────────
+function buildCoPurchase(allTx) {
+  // Group by customer_id+date → set of item_ids
+  const sessions = {};
+  allTx.forEach(t => {
+    const key = t.customer_id + '|' + t.date;
+    if (!sessions[key]) sessions[key] = new Set();
+    sessions[key].add(t.item_id);
+  });
+
+  // count(A), count(A∩B)
+  const countA = {};
+  const countAB = {};
+  Object.values(sessions).forEach(itemSet => {
+    const arr = [...itemSet];
+    arr.forEach(a => {
+      countA[a] = (countA[a]||0) + 1;
+      arr.forEach(b => {
+        if (a !== b) {
+          if (!countAB[a]) countAB[a] = {};
+          countAB[a][b] = (countAB[a][b]||0) + 1;
+        }
+      });
+    });
+  });
+
+  // P(B|A)
+  const cp = {};
+  items.forEach(it => {
+    const a = it.item_id;
+    cp[a] = [];
+    if (!countAB[a]) return;
+    Object.entries(countAB[a]).forEach(([b, cnt]) => {
+      const pba = countA[a] ? cnt / countA[a] : 0;
+      cp[a].push({ item_id:b, count:cnt, pba });
+    });
+    cp[a].sort((x,y) => y.pba - x.pba);
+  });
+  return cp;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// COMPUTE HERO STATS
+// ─────────────────────────────────────────────────────────────────
+function computeHeroStats(allTx) {
+  let totalHours = 0, totalGMV = 0;
+  allTx.forEach(t => {
+    totalHours += parseFloat(t.line_artisan_hours)||0;
+    totalGMV += (parseInt(t.qty)||0) * parseFloat(t.price||0);
+  });
+  document.getElementById('stat-skus').textContent  = items.length;
+  document.getElementById('stat-coops').textContent = producers.length;
+  document.getElementById('stat-hours').textContent = Math.round(totalHours).toLocaleString() + ' h';
+  document.getElementById('stat-gmv').textContent   = '$' + Math.round(totalGMV/1000) + 'k';
+}
+
+// ─────────────────────────────────────────────────────────────────
+// CATALOG RENDERING
+// ─────────────────────────────────────────────────────────────────
+function renderCatalog() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  items.forEach(it => {
+    const sdgs = it.sdg_tags.split(';').map(s=>s.trim());
+    const emoji = ITEM_EMOJIS[it.item_id] || '📦';
+    const searchStr = [it.item_name, it.category, it.cooperative, it.region, it.sdg_tags]
+      .join(' ').toLowerCase();
+
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.dataset.search  = searchStr;
+    div.dataset.cat     = it.category;
+    div.dataset.sdgtags = it.sdg_tags;
+
+    const sdgBadges = sdgs.map(s =>
+      `<span class="sdg-badge ${s.toLowerCase()}">${s}</span>`
+    ).join('');
+
+    div.innerHTML = `
+      <div class="card-photo">
+        <div class="card-sdgs">${sdgBadges}</div>
+        ${emoji}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${it.item_name}</div>
+        <div class="card-coop">${it.cooperative} · ${it.region}</div>
+        <div class="card-row">
+          <span class="card-price">$${parseFloat(it.price).toFixed(0)}</span>
+          <span class="card-moq">MOQ ${it.moq_units} units</span>
+        </div>
+        <div class="card-hours">🌿 ${it.artisan_hours_per_unit} h fair-wage labor / unit</div>
+        <div class="card-actions">
+          <button class="btn-add-brief" onclick="addToBrief('${it.item_id}',event)">Add to Brief</button>
+          <button class="btn-wish" id="wish-${it.item_id}" onclick="toggleWish('${it.item_id}',event)">♡</button>
+        </div>
+      </div>`;
+
+    div.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      showDetail(it.item_id);
+    });
+
+    grid.appendChild(div);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────
+// FILTER LOGIC
+// ─────────────────────────────────────────────────────────────────
+function applyFilters() {
+  state.search = document.getElementById('search-input').value.toLowerCase().trim();
+  const cards = document.querySelectorAll('#grid .card');
+  cards.forEach(card => {
+    const matchSearch = !state.search || card.dataset.search.includes(state.search);
+    const matchCat = state.filterCat === 'all' || card.dataset.cat === state.filterCat;
+    const matchSdg = state.filterSdg === 'all' || card.dataset.sdgtags.includes(state.filterSdg);
+    card.classList.toggle('hidden', !(matchSearch && matchCat && matchSdg));
+  });
+}
+
+function setCat(v) {
+  state.filterCat = v;
+  document.querySelectorAll('[data-cat]').forEach(p => {
+    p.classList.toggle('on', p.dataset.cat === v);
+  });
+  applyFilters();
+}
+
+function setSdg(v) {
+  state.filterSdg = v;
+  document.querySelectorAll('[data-sdg]').forEach(p => {
+    p.classList.toggle('on', p.dataset.sdg === v);
+  });
+  applyFilters();
+}
+
+// ─────────────────────────────────────────────────────────────────
+// BRIEF (CART)
+// ─────────────────────────────────────────────────────────────────
+function addToBrief(itemId, e) {
+  if (e) e.stopPropagation();
+  state.cart[itemId] = (state.cart[itemId] || 0) + 1;
+  updateBriefCount();
+  const btn = e && e.target;
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Added';
+    setTimeout(() => { btn.textContent = orig; }, 800);
+  }
+}
+
+function removeFromBrief(itemId) {
+  delete state.cart[itemId];
+  updateBriefCount();
+  renderDrawer();
+}
+
+function updateBriefQty(itemId, val) {
+  const q = parseInt(val);
+  if (isNaN(q) || q < 1) return;
+  state.cart[itemId] = q;
+  renderDrawer();
+}
+
+function updateBriefCount() {
+  const n = Object.values(state.cart).reduce((s,v)=>s+v,0);
+  document.getElementById('brief-count').textContent = n;
+}
+
+function toggleWish(itemId, e) {
+  if (e) e.stopPropagation();
+  if (state.wishlist.has(itemId)) {
+    state.wishlist.delete(itemId);
+  } else {
+    state.wishlist.add(itemId);
+  }
+  const btn = document.getElementById('wish-' + itemId);
+  if (btn) btn.classList.toggle('wishlisted', state.wishlist.has(itemId));
+}
+
+// ─────────────────────────────────────────────────────────────────
+// DRAWER
+// ─────────────────────────────────────────────────────────────────
+function openDrawer() {
+  renderDrawer();
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-scrim').style.display = 'block';
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-scrim').style.display = 'none';
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeDrawer(); });
+
+function renderDrawer() {
+  const itemsEl = document.getElementById('drawer-items');
+  const footerEl = document.getElementById('drawer-footer');
+  const cartKeys = Object.keys(state.cart);
+
+  if (cartKeys.length === 0) {
+    itemsEl.innerHTML = '<div class="drawer-empty">Your sourcing brief is empty.<br>Browse the catalog and add items.</div>';
+    footerEl.innerHTML = '';
+    return;
+  }
+
+  let totalUnits = 0, totalHours = 0, totalAmt = 0;
+  const coopSet = new Set();
+  const sdgSet = new Set();
+
+  let html = '';
+  cartKeys.forEach(iid => {
+    const it = items.find(x => x.item_id === iid);
+    if (!it) return;
+    const qty = state.cart[iid];
+    totalUnits += qty;
+    totalHours += qty * parseFloat(it.artisan_hours_per_unit);
+    totalAmt   += qty * parseFloat(it.price);
+    coopSet.add(it.cooperative);
+    it.sdg_tags.split(';').forEach(s => sdgSet.add(s.trim()));
+
+    html += `
+      <div class="drawer-item">
+        <div class="drawer-item-icon">${ITEM_EMOJIS[iid]||'📦'}</div>
+        <div class="drawer-item-body">
+          <div class="drawer-item-name">${it.item_name}</div>
+          <div class="drawer-item-coop">${it.cooperative}</div>
+          <div class="drawer-item-price">$${parseFloat(it.price).toFixed(0)} / unit</div>
+          <div class="drawer-item-row">
+            <input class="dqty" type="number" min="1" value="${qty}"
+              onchange="updateBriefQty('${iid}', this.value)">
+            <button class="btn-rm" onclick="removeFromBrief('${iid}')">×</button>
+          </div>
+        </div>
+      </div>`;
+  });
+  itemsEl.innerHTML = html;
+
+  const sdgPills = [...sdgSet].map(s => {
+    const cls = s.toLowerCase().replace(' ','');
+    return `<span class="sdg-badge ${cls}" style="font-size:11px;padding:3px 8px;">${s}</span>`;
+  }).join('');
+
+  footerEl.innerHTML = `
+    <div class="summary-row"><span>Units</span><strong>${totalUnits}</strong></div>
+    <div class="summary-row"><span>Artisan hours</span><strong>${totalHours.toFixed(1)} h</strong></div>
+    <div class="summary-row"><span>Cooperatives</span><strong>${coopSet.size}</strong></div>
+    <div class="summary-row"><span>Est. amount</span><strong>$${totalAmt.toLocaleString(undefined,{minimumFractionDigits:0})}</strong></div>
+    <div style="margin-top:8px;font-size:11px;color:var(--muted);font-weight:500;">Primary SDGs</div>
+    <div class="sdg-tally">${sdgPills}</div>
+    <a href="services-procurement.html#brief" class="btn-quote">Get a Formal Quote →</a>
+    <div class="drawer-note">This is a demo — no real order is placed.</div>`;
+
+  updateBriefCount();
+}
+
+// ─────────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────────
+function goHome() {
+  state.view = 'home';
+  state.selectedItem = null;
+  document.getElementById('home-view').style.display = '';
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('breadcrumb').innerHTML = '<span>B2B Marketplace</span>';
+}
+
+function showDetail(itemId) {
+  state.view = 'detail';
+  state.selectedItem = itemId;
+  const it = items.find(x => x.item_id === itemId);
+  if (!it) return;
+
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = '';
+  document.getElementById('breadcrumb').innerHTML =
+    `<a onclick="goHome()" style="cursor:pointer;color:var(--muted)">Catalog</a> › <span>${it.item_name}</span>`;
+
+  const detailEl = document.getElementById('detail');
+  const sdgs = it.sdg_tags.split(';').map(s=>s.trim());
+  const producer = producers.find(p => p.producer_id === it.producer_id) || {};
+  const emoji = ITEM_EMOJIS[itemId] || '📦';
+
+  const sdgFullBadges = sdgs.map(s =>
+    `<span class="sdg-full ${s.toLowerCase()}" style="background:var(${SDG_COLORS[s]||'--accent'})">${SDG_NAMES[s]||s}</span>`
+  ).join('');
+
+  detailEl.innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="detail-photo">${emoji}</div>
+        <div class="detail-name">${it.item_name}</div>
+        <div class="detail-meta">${it.item_id} · ${it.category} · ${it.cooperative}, ${it.region}</div>
+        <div class="detail-sdgs">${sdgFullBadges}</div>
+        <div class="detail-price">$${parseFloat(it.price).toFixed(0)}</div>
+        <div class="detail-moq-txt">MOQ ${it.moq_units} units</div>
+        <div class="detail-impact">🧵 ${it.artisan_hours_per_unit} h fair-wage labor · made by ${it.cooperative}</div>
+        <div class="detail-controls">
+          <input class="qty-input" type="number" min="1" value="1" id="detail-qty">
+          <button class="btn-primary" onclick="addToBriefFromDetail('${itemId}')">Add to Brief</button>
+          <button class="btn-back" onclick="goHome()">← Keep browsing</button>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="tabs">
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab(event,'tab-trend')">📈 Sales Trend</button>
+            <button class="tab-btn" onclick="switchTab(event,'tab-forecast')">🔮 7-Day Forecast</button>
+            <button class="tab-btn" onclick="switchTab(event,'tab-copurchase')">💡 Frequently Bought Together</button>
+            <button class="tab-btn" onclick="switchTab(event,'tab-maker')">🤲 Maker</button>
+          </div>
+          <div class="tab-panel active" id="tab-trend"></div>
+          <div class="tab-panel" id="tab-forecast"></div>
+          <div class="tab-panel" id="tab-copurchase"></div>
+          <div class="tab-panel" id="tab-maker"></div>
+        </div>
+      </div>
+    </div>`;
+
+  renderTabTrend(it);
+  renderTabForecast(it);
+  renderTabCoPurchase(it);
+  renderTabMaker(it, producer);
+}
+
+function addToBriefFromDetail(itemId) {
+  const qty = parseInt(document.getElementById('detail-qty').value) || 1;
+  state.cart[itemId] = (state.cart[itemId]||0) + qty;
+  updateBriefCount();
+  const btn = document.querySelector('.btn-primary');
+  if (btn) { btn.textContent='✓ Added'; setTimeout(()=>{btn.textContent='Add to Brief';},900); }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TAB: SALES TREND
+// ─────────────────────────────────────────────────────────────────
+function getItemDailySeries(itemId) {
+  const map = dailySales[itemId] || {};
+  const series = [];
+  const start = new Date('2026-03-01');
+  const end   = new Date('2026-05-29');
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+    const ds = d.toISOString().slice(0,10);
+    series.push({ date:ds, qty: map[ds]||0, dow: d.getDay() });
+  }
+  return series;
+}
+
+function computeMA(series, w) {
+  return series.map((_, i) => {
+    if (i < w-1) return null;
+    const sl = series.slice(i-w+1, i+1);
+    return sl.reduce((s,x)=>s+x.qty,0)/w;
+  });
+}
+
+function isWeekend(dow) { return dow === 0 || dow === 6; }
+
+function renderTabTrend(it) {
+  const el = document.getElementById('tab-trend');
+  const series = getItemDailySeries(it.item_id);
+  const ma = computeMA(series, 7);
+
+  const W=620, H=240, px=44, py=20, pb=30;
+  const chartW = W-px-12, chartH = H-py-pb;
+  const yMax = Math.max(1, ...series.map(s=>s.qty)) * 1.2;
+  const n = series.length;
+  const bw = Math.floor(chartW/n - 1.5);
+
+  const gridLines = [0,.25,.5,.75,1].map(f => {
+    const y = py + chartH - f*chartH;
+    const val = Math.round(f*yMax);
+    return `<line x1="${px}" y1="${y}" x2="${px+chartW}" y2="${y}" stroke="var(--line)" stroke-width="1"/>
+            <text x="${px-4}" y="${y+4}" text-anchor="end" font-size="9" fill="var(--muted)">${val}</text>`;
+  }).join('');
+
+  const bars = series.map((s,i) => {
+    const bh = Math.max(1, (s.qty/yMax)*chartH);
+    const x = px + i*(chartW/n);
+    const y = py + chartH - bh;
+    const fill = isWeekend(s.dow) ? 'var(--accent2)' : 'var(--accent)';
+    return `<rect x="${x}" y="${y}" width="${Math.max(1,bw)}" height="${bh}" fill="${fill}" opacity="0.85">
+              <title>${s.date} — Qty: ${s.qty}${isWeekend(s.dow)?' (weekend)':''}</title>
+            </rect>`;
+  }).join('');
+
+  const maPoints = ma.map((v,i) => {
+    if (v===null) return null;
+    const x = px + i*(chartW/n) + bw/2;
+    const y = py + chartH - (v/yMax)*chartH;
+    return `${x},${y}`;
+  }).filter(Boolean).join(' ');
+
+  const xLabels = [];
+  for (let i=0; i<n; i+=15) {
+    const x = px + i*(chartW/n) + bw/2;
+    xLabels.push(`<text x="${x}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)">${series[i].date.slice(5)}</text>`);
+  }
+  const lastX = px + (n-1)*(chartW/n) + bw/2;
+  xLabels.push(`<text x="${lastX}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)">${series[n-1].date.slice(5)}</text>`);
+
+  const totalUnits = series.reduce((s,x)=>s+x.qty,0);
+  const avgDay = (totalUnits/n).toFixed(1);
+  const wdayQty = series.filter(s=>!isWeekend(s.dow)).reduce((a,s)=>a+s.qty,0);
+  const wdayDays = series.filter(s=>!isWeekend(s.dow)).length;
+  const wendQty  = series.filter(s=>isWeekend(s.dow)).reduce((a,s)=>a+s.qty,0);
+  const wendDays = series.filter(s=>isWeekend(s.dow)).length;
+  const wdayAvg = wdayDays ? wdayQty/wdayDays : 0;
+  const wendAvg = wendDays ? wendQty/wendDays : 0;
+  const wlift = wdayAvg ? ((wendAvg-wdayAvg)/wdayAvg*100).toFixed(0) : 0;
+
+  // Linear trend
+  const xs = series.map((_,i)=>i);
+  const ys = series.map(s=>s.qty);
+  const xm = xs.reduce((a,b)=>a+b,0)/n;
+  const ym = ys.reduce((a,b)=>a+b,0)/n;
+  const num = xs.reduce((s,x,i)=>s+(x-xm)*(ys[i]-ym),0);
+  const den = xs.reduce((s,x)=>s+(x-xm)**2,0);
+  const slope = den ? num/den : 0;
+  const trendMonthly = (slope*30).toFixed(1);
+  const trendPos = slope >= 0;
+  const liftPos = parseFloat(wlift) >= 0;
+
+  el.innerHTML = `
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;">
+        ${gridLines}
+        ${bars}
+        ${maPoints ? `<polyline points="${maPoints}" fill="none" stroke="#a89d80" stroke-width="1.5" stroke-dasharray="4,3"/>` : ''}
+        ${xLabels.join('')}
+        <text x="${px+chartW-2}" y="${py+16}" text-anchor="end" font-size="9" fill="#a89d80">— 7-day MA</text>
+      </svg>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;font-size:11px;flex-wrap:wrap;">
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--accent);border-radius:2px;display:inline-block"></span> Weekday</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--accent2);border-radius:2px;display:inline-block"></span> Weekend</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="sv">${totalUnits}</div><div class="sl">Total units (90-day)</div></div>
+      <div class="stat-box"><div class="sv">${avgDay}</div><div class="sl">Avg units / day</div></div>
+      <div class="stat-box"><div class="sv ${liftPos?'pos':'neg'}">${liftPos?'+':''}${wlift}%</div><div class="sl">Weekend lift</div></div>
+      <div class="stat-box"><div class="sv ${trendPos?'pos':'neg'}">${trendPos?'+':''}${trendMonthly}</div><div class="sl">Trend (units/month)</div></div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TAB: FORECAST
+// ─────────────────────────────────────────────────────────────────
+function renderTabForecast(it) {
+  const el = document.getElementById('tab-forecast');
+  const allSeries = getItemDailySeries(it.item_id);
+  const last30 = allSeries.slice(-30);
+
+  // lag-7 + linear trend forecast
+  const forecast = [];
+  const lastDate = new Date(allSeries[allSeries.length-1].date);
+  const ys = allSeries.map(s=>s.qty);
+  const n = ys.length;
+  const xm = (n-1)/2;
+  const ym = ys.reduce((a,b)=>a+b,0)/n;
+  const num = ys.reduce((s,y,i)=>s+(i-xm)*(y-ym),0);
+  const den = ys.reduce((s,_,i)=>s+(i-xm)**2,0);
+  const slope = den ? num/den : 0;
+
+  for (let f=1; f<=7; f++) {
+    const fd = new Date(lastDate);
+    fd.setDate(fd.getDate()+f);
+    const fds = fd.toISOString().slice(0,10);
+    const lag7val = ys[n-7+f-1] || ys[n-1] || 1;
+    const trend = slope * f;
+    const pred = Math.max(0, Math.round(lag7val + trend));
+    forecast.push({ date:fds, qty:pred, dow:fd.getDay(), isForecast:true });
+  }
+
+  const combined = [...last30, ...forecast];
+  const W=620, H=220, px=44, py=20, pb=30;
+  const chartW=W-px-12, chartH=H-py-pb;
+  const allQty = combined.map(s=>s.qty);
+  const yMax = Math.max(1,...allQty)*1.2;
+  const sepX = px + (30/(combined.length))*(chartW);
+
+  const histPoints = last30.map((s,i) => {
+    const x = px + i*(chartW/combined.length) + 2;
+    const y = py + chartH - (s.qty/yMax)*chartH;
+    return `${x},${y}`;
+  }).join(' ');
+
+  const forePoints = forecast.map((s,i) => {
+    const x = px + (30+i)*(chartW/combined.length) + 2;
+    const y = py + chartH - (s.qty/yMax)*chartH;
+    return `${x},${y}`;
+  }).join(' ');
+
+  const joinX = px + (30-1)*(chartW/combined.length) + 2;
+  const joinY = py + chartH - (last30[29].qty/yMax)*chartH;
+  const f0x = px + 30*(chartW/combined.length) + 2;
+  const f0y = py + chartH - (forecast[0].qty/yMax)*chartH;
+
+  const dots = combined.map((s,i) => {
+    const x = px + i*(chartW/combined.length) + 2;
+    const y = py + chartH - (s.qty/yMax)*chartH;
+    const r = isWeekend(s.dow) ? 3.5 : 2.5;
+    const stroke = isWeekend(s.dow) ? '#333' : 'none';
+    const fill = s.isForecast ? 'var(--accent2)' : 'var(--accent)';
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="0.8">
+              <title>${s.date}: ${s.qty} units${isWeekend(s.dow)?' (weekend)':''}${s.isForecast?' (forecast)':''}</title>
+            </circle>`;
+  }).join('');
+
+  const gridLines = [0,.25,.5,.75,1].map(f => {
+    const y = py + chartH - f*chartH;
+    const val = Math.round(f*yMax);
+    return `<line x1="${px}" y1="${y}" x2="${px+chartW}" y2="${y}" stroke="var(--line)" stroke-width="1"/>
+            <text x="${px-4}" y="${y+4}" text-anchor="end" font-size="9" fill="var(--muted)">${val}</text>`;
+  }).join('');
+
+  const nextTotal = forecast.reduce((s,f)=>s+f.qty,0);
+  const nextSat = forecast.find(f=>f.dow===6);
+  const trendDir = slope >= 0;
+
+  el.innerHTML = `
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;">
+        ${gridLines}
+        <polyline points="${histPoints}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <line x1="${joinX}" y1="${joinY}" x2="${f0x}" y2="${f0y}" stroke="var(--accent2)" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <polyline points="${f0x},${f0y} ${forePoints}" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5,3"/>
+        ${dots}
+        <line x1="${sepX}" y1="${py}" x2="${sepX}" y2="${py+chartH}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="${sepX+4}" y="${py+14}" font-size="9" fill="var(--muted)">↓ forecast</text>
+        <text x="${px+4}" y="${py+14}" font-size="9" fill="var(--accent)">— history (30d)</text>
+        <text x="${sepX+50}" y="${py+14}" font-size="9" fill="var(--accent2)">— forecast</text>
+      </svg>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="sv">${nextTotal}</div><div class="sl">Next 7-day total</div></div>
+      <div class="stat-box"><div class="sv">${nextSat ? nextSat.qty : '—'}</div><div class="sl">Next Saturday forecast</div></div>
+      <div class="stat-box"><div class="sv ${trendDir?'pos':'neg'}">${trendDir?'+':''}${slope.toFixed(2)}</div><div class="sl">Trend slope</div></div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TAB: CO-PURCHASE
+// ─────────────────────────────────────────────────────────────────
+function renderTabCoPurchase(it) {
+  const el = document.getElementById('tab-copurchase');
+  const cp = coPurchase[it.item_id] || [];
+  const top3 = cp.slice(0,3);
+
+  if (top3.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:13px;">Not enough transaction data for co-purchase analysis.</p>';
+    return;
+  }
+
+  const miniCards = top3.map(rec => {
+    const other = items.find(x=>x.item_id===rec.item_id);
+    if (!other) return '';
+    return `
+      <div class="cop-card" onclick="showDetail('${other.item_id}')">
+        <div class="cop-icon">${ITEM_EMOJIS[other.item_id]||'📦'}</div>
+        <div class="cop-name">${other.item_name}</div>
+        <div class="cop-info">${other.cooperative}</div>
+        <div class="cop-info">$${parseFloat(other.price).toFixed(0)}</div>
+        <div class="cop-pct">${(rec.pba*100).toFixed(0)}% buy-back rate</div>
+      </div>`;
+  }).join('');
+
+  const allRows = cp.slice(0,10).map(rec => {
+    const other = items.find(x=>x.item_id===rec.item_id);
+    if (!other) return '';
+    return `<tr>
+      <td>${other.item_name}</td>
+      <td>${rec.count}</td>
+      <td>${(rec.pba*100).toFixed(1)}%</td>
+      <td>$${parseFloat(other.price).toFixed(0)}</td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Buyers who purchased <strong>${it.item_name}</strong> also frequently ordered:</p>
+    <div class="cop-grid">${miniCards}</div>
+    <span class="cop-toggle" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none';this.textContent=this.textContent.includes('▼')?'▲ Hide full table':'▼ Why these picks?'">▼ Why these picks?</span>
+    <div style="display:none;margin-top:8px;">
+      <table class="cop-table">
+        <thead><tr><th>Item</th><th>Co-buy count</th><th>P(B|A)</th><th>Price</th></tr></thead>
+        <tbody>${allRows}</tbody>
+      </table>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">P(B|A) = share of buyers of <em>${it.item_name}</em> who also bought item B in the same session.</p>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TAB: MAKER
+// ─────────────────────────────────────────────────────────────────
+function renderTabMaker(it, producer) {
+  const el = document.getElementById('tab-maker');
+  if (!producer || !producer.producer_id) {
+    el.innerHTML = '<p style="color:var(--muted);">Producer data not available.</p>';
+    return;
+  }
+
+  const certs = (producer.certifications||'').split(';').map(c=>
+    `<span class="cert-pill">${c.trim()}</span>`
+  ).join('');
+
+  const siblings = items.filter(x => x.producer_id === it.producer_id && x.item_id !== it.item_id);
+  const sibCards = siblings.map(s => `
+    <div class="sibling-card" onclick="showDetail('${s.item_id}')">
+      <div class="sibling-icon">${ITEM_EMOJIS[s.item_id]||'📦'}</div>
+      <div class="sibling-name">${s.item_name}</div>
+      <div class="sibling-price">$${parseFloat(s.price).toFixed(0)}</div>
+    </div>`
+  ).join('');
+
+  const mapSVG = buildMinimap(it.producer_id);
+
+  el.innerHTML = `
+    <div class="maker-grid">
+      <div>
+        <div class="maker-story">"${producer.story_short}"</div>
+        <table class="factbox">
+          <tr><td>Region</td><td>${producer.region}, ${producer.country}</td></tr>
+          <tr><td>Artisans</td><td>${producer.artisan_count}</td></tr>
+          <tr><td>Audit</td><td><span class="audit-dot"></span>${producer.audit_status} · ${producer.audit_date}</td></tr>
+          <tr><td>Certifications</td><td>${certs}</td></tr>
+          <tr><td>Producer ID</td><td><code class="pid">${producer.producer_id}</code></td></tr>
+        </table>
+        ${siblings.length ? `<h3 class="section-h">Other items from ${it.cooperative}</h3><div class="sibling-grid">${sibCards}</div>` : ''}
+      </div>
+      <div>
+        <div class="minimap-wrap">${mapSVG}</div>
+        <div class="minimap-note">Coordinates from producers.csv (lat/lon)</div>
+      </div>
+    </div>`;
+}
+
+function buildMinimap(targetPid) {
+  const W=400, H=220;
+  const lonMin=105, lonMax=118, latMin=-10, latMax=-2;
+  const lonRange = lonMax-lonMin, latRange = latMax-latMin;
+  const px=18, py=14;
+
+  function toX(lon) { return px + (lon-lonMin)/lonRange*(W-2*px); }
+  function toY(lat) { return py + (latMax-lat)/latRange*(H-2*py); }
+
+  // Grid lines every 2°
+  const gridLines = [];
+  for (let lon=lonMin; lon<=lonMax; lon+=2) {
+    const x = toX(lon);
+    gridLines.push(`<line x1="${x}" y1="${py}" x2="${x}" y2="${H-py}" stroke="#dccfa9" stroke-width="0.8"/>`);
+    gridLines.push(`<text x="${x}" y="${H-2}" text-anchor="middle" font-size="8" fill="#b8a98a">${lon}°</text>`);
+  }
+  for (let lat=latMin; lat<=latMax; lat+=2) {
+    const y = toY(lat);
+    gridLines.push(`<line x1="${px}" y1="${y}" x2="${W-px}" y2="${y}" stroke="#dccfa9" stroke-width="0.8"/>`);
+    gridLines.push(`<text x="2" y="${y+4}" font-size="8" fill="#b8a98a">${lat>0?'+':''}${lat}°</text>`);
+  }
+
+  const dots = producers.map(p => {
+    const x = toX(parseFloat(p.lon));
+    const y = toY(parseFloat(p.lat));
+    const isTarget = p.producer_id === targetPid;
+    if (isTarget) {
+      return `
+        <circle cx="${x}" cy="${y}" r="10" fill="var(--sdg8)" opacity="0.2">
+          <animate attributeName="r" values="8;14;8" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.2;0.05;0.2" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="${x}" cy="${y}" r="6" fill="var(--sdg8)" stroke="#fff" stroke-width="1.5"/>
+        <text x="${x+8}" y="${y-6}" font-size="9" font-weight="700" fill="var(--ink)">${p.cooperative.split(' ')[0]}</text>`;
+    } else {
+      return `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)" opacity="0.8">
+                <title>${p.cooperative}</title>
+              </circle>`;
+    }
+  }).join('');
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;background:#e8dfca;border-radius:7px;">
+    ${gridLines.join('')}
+    ${dots}
+    <rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#dccfa9" stroke-width="1" rx="7"/>
+  </svg>`;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TAB SWITCHING
+// ─────────────────────────────────────────────────────────────────
+function switchTab(e, tabId) {
+  const tabsEl = e.target.closest('.tabs');
+  tabsEl.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  tabsEl.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.target.classList.add('active');
+  tabsEl.querySelector('#' + tabId).classList.add('active');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────
+function init() {
+  items     = parseInlineCSV('csv-items');
+  producers = parseInlineCSV('csv-producers');
+  const realTx = parseInlineCSV('csv-transactions');
+
+  transactions = [...realTx, ...generateSyntheticTransactions()];
+
+  dailySales = buildDailySales(transactions);
+  coPurchase = buildCoPurchase(transactions);
+
+  computeHeroStats(transactions);
+  renderCatalog();
+}
+
+init();
+</script>
+</body>
+</html>
